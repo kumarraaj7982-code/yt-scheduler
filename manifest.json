@@ -1,0 +1,15 @@
+{
+  "name": "YT Auto-Scheduler Bot",
+  "short_name": "YT Bot",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#070709",
+  "theme_color": "#070709",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
