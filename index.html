@@ -167,6 +167,8 @@
 <div id="toast" class="toast">Saved!</div>
 
 <div class="app-shell">
+  <button id="installBtn" class="btn btn-blue btn-full" style="display:none;margin-bottom:12px" onclick="installPWA()">📲 Install App on Phone</button>
+
   <section id="tab-home" class="tab-pane active">
     <div id="termuxBanner" class="termux-banner">
       <div class="t-left">
@@ -587,6 +589,24 @@ document.getElementById('upPublicTime').value = defaultTime(90);
 updateTimeBadges();
 drawThumb();
 renderAll();
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'inline-flex';
+});
+async function installPWA() {
+  if (!deferredPrompt) return toast('Chrome menu → Install app use karo');
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBtn').style.display = 'none';
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>
