@@ -1,64 +1,101 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0c0b09">
+<meta name="theme-color" content="#0a0909">
 <title>YT Studio — Auto-Scheduler Pro</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <style>
   :root {
-    --bg: #0c0b09;
-    --bg-card: #151310;
-    --bg-card-2: #1c1915;
-    --bg-input: #0e0d0b;
-    --border: rgba(245, 166, 35, 0.16);
+    --bg: #0a0909;
+    --bg-card: #141212;
+    --bg-card-2: #1d1919;
+    --bg-input: #0e0c0c;
+    --border: rgba(239, 68, 68, 0.22);
     --border-subtle: rgba(255, 255, 255, 0.08);
-    --amber: #f5a623;
-    --amber-soft: rgba(245, 166, 35, 0.14);
-    --amber-glow: rgba(245, 166, 35, 0.28);
-    --text: #f5f0e8;
-    --muted: #9e9689;
-    --green: #34d399;
-    --green-soft: rgba(52, 211, 153, 0.14);
-    --red: #f87171;
-    --red-soft: rgba(248, 113, 113, 0.14);
-    --blue: #60a5fa;
-    --blue-soft: rgba(96, 165, 250, 0.14);
+    --accent: #ef4444;
+    --accent-hover: #dc2626;
+    --accent-soft: rgba(239, 68, 68, 0.14);
+    --accent-glow: rgba(239, 68, 68, 0.30);
+    --text: #f8f5f5;
+    --text-strong: #ffffff;
+    --muted: #a19797;
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.15);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59, 130, 246, 0.15);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --dock-bg: rgba(20, 18, 18, 0.96);
+    --term-bg: #090808;
+    --hero-bg: linear-gradient(145deg, #1b1111, #110e0e);
+    --bg-grad-1: rgba(239, 68, 68, 0.11);
+    --bg-grad-2: rgba(239, 68, 68, 0.05);
     color-scheme: dark;
   }
+
+  [data-theme="light"] {
+    --bg: #f4f5f7;
+    --bg-card: #ffffff;
+    --bg-card-2: #f1f2f4;
+    --bg-input: #f8f9fa;
+    --border: rgba(220, 38, 38, 0.25);
+    --border-subtle: rgba(0, 0, 0, 0.09);
+    --accent: #dc2626;
+    --accent-hover: #b91c1c;
+    --accent-soft: rgba(220, 38, 38, 0.10);
+    --accent-glow: rgba(220, 38, 38, 0.22);
+    --text: #18181b;
+    --text-strong: #09090b;
+    --muted: #64748b;
+    --dock-bg: rgba(255, 255, 255, 0.96);
+    --term-bg: #18181b;
+    --hero-bg: linear-gradient(145deg, #ffffff, #fef2f2);
+    --bg-grad-1: rgba(220, 38, 38, 0.07);
+    --bg-grad-2: rgba(220, 38, 38, 0.03);
+    color-scheme: light;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
     background-image:
-      radial-gradient(circle at 85% 0%, rgba(245, 166, 35, 0.09), transparent 40%),
-      radial-gradient(circle at 10% 100%, rgba(245, 166, 35, 0.05), transparent 40%);
+      radial-gradient(circle at 85% 0%, var(--bg-grad-1), transparent 40%),
+      radial-gradient(circle at 10% 100%, var(--bg-grad-2), transparent 40%);
     min-height: 100vh;
     padding-bottom: 104px;
+    transition: background 0.2s ease, color 0.2s ease;
   }
   .app-shell { max-width: 520px; margin: 0 auto; padding: 12px 14px 20px; }
 
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0 14px; }
   .brand { display: flex; align-items: center; gap: 10px; }
-  .brand-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--amber); display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 4px 14px var(--amber-glow); }
+  .brand-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--accent); display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 4px 14px var(--accent-glow); flex-shrink: 0; }
   .brand-icon img { width: 100%; height: 100%; object-fit: cover; }
-  .brand-title { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.1; }
+  .brand-title { font-size: 16px; font-weight: 800; color: var(--text-strong); line-height: 1.1; }
   .brand-sub { font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
-  .top-actions { display: flex; align-items: center; gap: 7px; }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+
+  .theme-btn {
+    width: 34px; height: 34px; border-radius: 99px; border: 1px solid var(--border-subtle);
+    background: var(--bg-card); color: var(--text); cursor: pointer; font-size: 15px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
   .on-air-pill {
     display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 99px;
     font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-    cursor: pointer; border: 1px solid var(--border); background: var(--bg-card); color: var(--muted);
+    cursor: pointer; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--muted);
   }
-  .on-air-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
-  .on-air-pill.live { border-color: rgba(245, 166, 35, 0.5); color: var(--amber); background: var(--amber-soft); }
-  .on-air-pill.live .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: pulse 1.5s infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.25); } }
-  .install-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 99px; font-size: 11px; font-weight: 700; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text); cursor: pointer; }
+  .on-air-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .on-air-pill.live { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .on-air-pill.live .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
+  .install-chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text); cursor: pointer; }
 
   .tab-pane { display: none; animation: fadeUp 0.2s ease; }
   .tab-pane.active { display: block; }
@@ -66,93 +103,93 @@
 
   .hero-card {
     position: relative; overflow: hidden;
-    background: linear-gradient(145deg, #1b1711, #12100d);
-    border: 1px solid rgba(245, 166, 35, 0.35);
+    background: var(--hero-bg);
+    border: 1px solid var(--border);
     border-radius: 20px; padding: 18px 16px; margin-bottom: 12px;
   }
-  .hero-radar { position: absolute; right: -45px; top: -45px; width: 170px; height: 170px; border-radius: 50%; border: 1px solid rgba(245, 166, 35, 0.14); pointer-events: none; }
-  .hero-radar::before, .hero-radar::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(245, 166, 35, 0.12); }
+  .hero-radar { position: absolute; right: -45px; top: -45px; width: 170px; height: 170px; border-radius: 50%; border: 1px solid rgba(239, 68, 68, 0.16); pointer-events: none; }
+  .hero-radar::before, .hero-radar::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(239, 68, 68, 0.14); }
   .hero-radar::before { inset: 22px; } .hero-radar::after { inset: 46px; }
   .hero-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
-  .hero-timer { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 38px; font-weight: 800; color: var(--amber); letter-spacing: 0.06em; margin: 6px 0; }
+  .hero-timer { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 38px; font-weight: 800; color: var(--accent); letter-spacing: 0.06em; margin: 6px 0; }
   .hero-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
   .hero-actions { display: flex; gap: 8px; }
 
   .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
   .kpi-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 11px 9px; cursor: pointer; }
-  .kpi-box.active { border-color: var(--amber); background: rgba(245, 166, 35, 0.08); }
-  .kpi-val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .kpi-box.active { border-color: var(--accent); background: var(--accent-soft); }
+  .kpi-val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--text-strong); }
   .kpi-lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; margin-top: 5px; }
 
   .card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 15px; margin-bottom: 12px; }
-  .card-amber { border-color: rgba(245, 166, 35, 0.35); background: linear-gradient(145deg, rgba(245,166,35,0.09), #14120e); }
-  .page-h1 { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 4px; letter-spacing: -0.02em; }
+  .card-accent { border-color: var(--border); background: var(--hero-bg); }
+  .page-h1 { font-size: 22px; font-weight: 800; color: var(--text-strong); margin-bottom: 4px; letter-spacing: -0.02em; }
   .page-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
   .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; gap: 8px; }
-  .sec-title { font-size: 13.5px; font-weight: 800; color: #fff; }
+  .sec-title { font-size: 13.5px; font-weight: 800; color: var(--text-strong); }
 
   .btn { border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
   .btn:active { transform: scale(0.96); }
-  .btn-amber { background: var(--amber); color: #161108; box-shadow: 0 4px 16px var(--amber-glow); }
+  .btn-red-solid { background: var(--accent); color: #ffffff; box-shadow: 0 4px 16px var(--accent-glow); }
   .btn-ghost { background: var(--bg-card-2); color: var(--text); border-color: var(--border-subtle); }
-  .btn-red { background: var(--red-soft); color: var(--red); border-color: rgba(248,113,113,0.3); }
-  .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(52,211,153,0.3); }
+  .btn-red-soft { background: var(--accent-soft); color: var(--accent); border-color: var(--border); }
+  .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(16,185,129,0.3); }
   .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
   .btn-full { width: 100%; }
   .btn-icon { width: 44px; flex-shrink: 0; padding: 0; }
 
-  .empty-card { background: var(--bg-card); border: 1px dashed rgba(245, 166, 35, 0.28); border-radius: 20px; padding: 34px 18px; text-align: center; }
-  .empty-title { font-size: 17px; font-weight: 800; color: #fff; margin: 8px 0 6px; }
+  .empty-card { background: var(--bg-card); border: 1.5px dashed var(--border); border-radius: 20px; padding: 34px 18px; text-align: center; }
+  .empty-title { font-size: 17px; font-weight: 800; color: var(--text-strong); margin: 8px 0 6px; }
   .empty-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
 
   .v-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 13px; margin-bottom: 10px; }
   .v-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
   .v-thumb { width: 64px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-subtle); flex-shrink: 0; }
   .v-thumb.short { width: 32px; height: 56px; }
-  .v-title { font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.3; }
+  .v-title { font-size: 13.5px; font-weight: 700; color: var(--text-strong); line-height: 1.3; }
   .v-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
   .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; }
-  .b-amber { background: var(--amber-soft); color: var(--amber); }
+  .b-red { background: var(--accent-soft); color: var(--accent); }
   .b-green { background: var(--green-soft); color: var(--green); }
-  .b-red { background: var(--red-soft); color: var(--red); }
   .b-blue { background: var(--blue-soft); color: var(--blue); }
-  .b-muted { background: rgba(255,255,255,0.06); color: var(--muted); }
+  .b-amber { background: var(--amber-soft); color: var(--amber); }
+  .b-muted { background: var(--bg-card-2); color: var(--muted); }
   .v-times { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
   .v-actions { display: flex; gap: 6px; justify-content: flex-end; }
 
-  .terminal { background: #0a0907; border: 1px solid var(--border-subtle); border-radius: 14px; overflow: hidden; margin-top: 12px; }
-  .term-head { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border-subtle); font-size: 11px; color: var(--muted); }
-  .term-body { padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; line-height: 1.5; max-height: 130px; overflow-y: auto; color: var(--amber); }
+  .terminal { background: var(--term-bg); border: 1px solid var(--border-subtle); border-radius: 14px; overflow: hidden; margin-top: 12px; }
+  .term-head { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: #a1a1aa; }
+  .term-body { padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; line-height: 1.5; max-height: 130px; overflow-y: auto; color: #fca5a5; }
 
   .field { margin-bottom: 11px; }
   .label { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
   .input, .select, .textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 11px 12px; color: var(--text); font-size: 13px; outline: none; }
-  .input:focus, .select:focus, .textarea:focus { border-color: var(--amber); }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
   .textarea { min-height: 74px; resize: vertical; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 11px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 11px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 11px; }
 
   .sel-card { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: 11.5px; font-weight: 700; color: var(--muted); }
-  .sel-card.active { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+  .sel-card.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
-  .drop-zone { border: 1.5px dashed rgba(245, 166, 35, 0.4); border-radius: 14px; padding: 16px 12px; text-align: center; background: rgba(245, 166, 35, 0.04); cursor: pointer; margin-bottom: 11px; }
-  .drop-title { font-size: 13px; font-weight: 700; color: #fff; }
+  .drop-zone { border: 1.5px dashed var(--border); border-radius: 14px; padding: 16px 12px; text-align: center; background: var(--accent-soft); cursor: pointer; margin-bottom: 11px; }
+  .drop-title { font-size: 13px; font-weight: 700; color: var(--text-strong); }
   .drop-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
   .preview-box { display: none; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-subtle); background: #000; margin-bottom: 11px; }
   .preview-box video, .preview-box img { width: 100%; max-height: 210px; object-fit: contain; display: block; }
   .file-bar { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: var(--bg-card-2); font-size: 11px; color: var(--muted); gap: 8px; }
 
-  .time-card { background: var(--bg-input); border: 1px solid rgba(245, 166, 35, 0.3); border-radius: 14px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
+  .time-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
   .tc-row { display: flex; justify-content: space-between; align-items: center; }
-  .tc-val { font-size: 14px; font-weight: 800; color: var(--amber); margin-top: 4px; }
+  .tc-val { font-size: 14px; font-weight: 800; color: var(--accent); margin-top: 4px; }
 
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg-input); padding: 4px; border-radius: 12px; border: 1px solid var(--border-subtle); margin-bottom: 12px; }
   .seg-btn { background: transparent; border: none; color: var(--muted); padding: 8px; border-radius: 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-  .seg-btn.active { background: var(--bg-card-2); color: var(--amber); border: 1px solid var(--border); }
+  .seg-btn.active { background: var(--bg-card); color: var(--accent); border: 1px solid var(--border); }
 
   .color-row { display: flex; align-items: center; gap: 8px; }
-  .color-dot { width: 28px; height: 28px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); cursor: pointer; }
+  .color-dot { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--border-subtle); cursor: pointer; }
 
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 11.5px; min-width: 480px; }
@@ -160,16 +197,16 @@
   th { color: var(--muted); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
 
   .dock-wrap { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: calc(100% - 20px); max-width: 500px; z-index: 50; }
-  .dock { display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center; gap: 2px; background: rgba(21, 19, 16, 0.96); backdrop-filter: blur(18px); border: 1px solid var(--border-subtle); border-radius: 24px; padding: 6px 8px; box-shadow: 0 16px 40px rgba(0,0,0,0.7); }
+  .dock { display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center; gap: 2px; background: var(--dock-bg); backdrop-filter: blur(18px); border: 1px solid var(--border-subtle); border-radius: 24px; padding: 6px 8px; box-shadow: 0 14px 36px rgba(0,0,0,0.35); }
   .dock-btn { background: transparent; border: none; color: var(--muted); border-radius: 14px; padding: 7px 2px; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .dock-btn.active { color: var(--amber); }
-  .dock-plus { width: 54px; height: 54px; border-radius: 18px; border: none; background: var(--amber); color: #161108; font-size: 28px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; margin: -18px 6px 0; box-shadow: 0 8px 24px var(--amber-glow); }
+  .dock-btn.active { color: var(--accent); }
+  .dock-plus { width: 54px; height: 54px; border-radius: 18px; border: none; background: var(--accent); color: #fff; font-size: 28px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; margin: -18px 6px 0; box-shadow: 0 8px 24px var(--accent-glow); }
 
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(8px); display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 12px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 12px; }
   .modal-bg.open { display: flex; }
-  .modal { width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; background: #151310; border: 1px solid var(--border); border-radius: 22px; padding: 16px; }
+  .modal { width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 22px; padding: 16px; }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .modal-title { font-size: 15px; font-weight: 800; color: #fff; }
+  .modal-title { font-size: 15px; font-weight: 800; color: var(--text-strong); }
 
   .yt-feed { background: #0f0f0f; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-subtle); }
   .yt-feed video, .yt-feed img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #000; }
@@ -177,7 +214,7 @@
   .yt-short video, .yt-short img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .yt-short-ov { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; background: linear-gradient(to top, rgba(0,0,0,0.88), transparent 55%); }
 
-  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1c1915; border: 1px solid var(--amber); color: var(--amber); padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 800; z-index: 200; display: none; }
+  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--bg-card); border: 1.5px solid var(--accent); color: var(--accent); padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 800; z-index: 200; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
   .toast.show { display: block; }
   canvas { display: block; margin: 10px auto 0; border-radius: 12px; border: 1px solid var(--border-subtle); max-width: 100%; height: auto; }
   #aiCanvas.short-canvas { width: 210px; }
@@ -197,8 +234,9 @@
       </div>
     </div>
     <div class="top-actions">
-      <div id="onAirPill" class="on-air-pill" onclick="toggleBot()"><span class="dot"></span><span id="onAirTxt">OFF AIR</span></div>
-      <button id="installBtn" class="install-chip" style="display:none" onclick="installPWA()">↓ Install</button>
+      <button id="themeToggleBtn" class="theme-btn" onclick="toggleTheme()" title="Switch Dark/Light Mode">☀️</button>
+      <div id="onAirPill" class="on-air-pill" onclick="toggleBot()"><span class="dot"></span><span id="onAirTxt">ON AIR</span></div>
+      <button id="installBtn" class="install-chip" style="display:none" onclick="installPWA()">↓</button>
     </div>
   </header>
 
@@ -210,14 +248,14 @@
       <div id="heroTimer" class="hero-timer">--:--</div>
       <div id="heroDesc" class="hero-desc">Queue is empty — nothing will be posted</div>
       <div class="hero-actions">
-        <button class="btn btn-amber btn-full" onclick="runNextNow()">▶ Post next now</button>
+        <button class="btn btn-red-solid btn-full" onclick="runNextNow()">▶ Post next now</button>
         <button class="btn btn-ghost btn-icon" onclick="renderAll()" title="Refresh">↻</button>
       </div>
     </div>
 
     <div class="kpi-row">
       <div class="kpi-box active" id="kpiBoxPENDING" onclick="setFilter('PENDING')">
-        <div class="kpi-val" style="color:var(--amber)" id="kpi-pending">0</div>
+        <div class="kpi-val" style="color:var(--accent)" id="kpi-pending">0</div>
         <div class="kpi-lbl">QUEUED</div>
       </div>
       <div class="kpi-box" id="kpiBoxUNLISTED_DONE" onclick="setFilter('UNLISTED_DONE')">
@@ -238,9 +276,9 @@
 
     <div class="terminal">
       <div class="term-head">
-        <span style="width:7px;height:7px;border-radius:50%;background:var(--red)"></span>
-        <span style="width:7px;height:7px;border-radius:50%;background:var(--amber)"></span>
-        <span style="width:7px;height:7px;border-radius:50%;background:var(--green)"></span>
+        <span style="width:7px;height:7px;border-radius:50%;background:#ef4444"></span>
+        <span style="width:7px;height:7px;border-radius:50%;background:#f59e0b"></span>
+        <span style="width:7px;height:7px;border-radius:50%;background:#10b981"></span>
         <span style="margin-left:4px">Live Termux Terminal</span>
       </div>
       <div id="termLog" class="term-body"></div>
@@ -269,7 +307,7 @@
       </div>
       <div id="videoPreviewBox" class="preview-box">
         <video id="videoPreviewEl" controls playsinline onloadedmetadata="onVideoLoaded()"></video>
-        <div class="file-bar"><span id="videoFileName">video.mp4</span><button class="btn btn-red btn-sm" onclick="clearVideoFile(event)">Remove</button></div>
+        <div class="file-bar"><span id="videoFileName">video.mp4</span><button class="btn btn-red-soft btn-sm" onclick="clearVideoFile(event)">Remove</button></div>
       </div>
 
       <div id="longThumbSection">
@@ -277,36 +315,36 @@
         <input id="upThumbInput" type="file" accept="image/*" style="display:none" onchange="handleThumbSelect(event)">
         <div class="grid-2" style="margin-bottom:8px">
           <button class="btn btn-ghost" onclick="document.getElementById('upThumbInput').click()">🖼️ Upload Image</button>
-          <button class="btn btn-amber" onclick="goToAiThumb('LONG')">✨ AI Studio</button>
+          <button class="btn btn-red-solid" onclick="goToAiThumb('LONG')">✨ AI Studio</button>
         </div>
       </div>
 
       <div id="shortThumbSection" style="display:none;margin-bottom:10px">
         <div class="sec-head" style="margin-bottom:6px">
           <label class="label" style="margin:0">Shorts Frame Selector</label>
-          <span class="badge b-amber" id="frameTimeBadge">00:00</span>
+          <span class="badge b-red" id="frameTimeBadge">00:00</span>
         </div>
-        <input id="frameSlider" type="range" min="0" max="60" step="0.1" value="0" style="width:100%;accent-color:var(--amber);margin-bottom:8px" oninput="seekVideoFrame(this.value)">
+        <input id="frameSlider" type="range" min="0" max="60" step="0.1" value="0" style="width:100%;accent-color:var(--accent);margin-bottom:8px" oninput="seekVideoFrame(this.value)">
         <div class="grid-2" style="margin-bottom:0">
-          <button class="btn btn-amber btn-sm" onclick="captureExactFrame()">📸 Lock Exact Frame</button>
+          <button class="btn btn-red-solid btn-sm" onclick="captureExactFrame()">📸 Lock Exact Frame</button>
           <button class="btn btn-ghost btn-sm" onclick="document.getElementById('upThumbInput').click()">🖼️ Ref Thumbnail</button>
         </div>
       </div>
 
       <div id="thumbPreviewBox" class="preview-box">
         <img id="thumbPreviewEl" alt="Thumbnail">
-        <div class="file-bar"><span id="thumbFileName">thumb.png</span><button class="btn btn-red btn-sm" onclick="clearThumbFile(event)">Remove</button></div>
+        <div class="file-bar"><span id="thumbFileName">thumb.png</span><button class="btn btn-red-soft btn-sm" onclick="clearThumbFile(event)">Remove</button></div>
       </div>
 
       <div class="field"><label class="label">Channel</label><select id="upChannel" class="select" onchange="syncChannelNetwork()"></select></div>
-      <div class="field"><label class="label">Title</label><input id="upTitle" class="input" placeholder="Night Drive — Episode 4"></div>
+      <div class="field"><label class="label">Title</label><input id="upTitle" class="input" placeholder="Top 5 AI Tools 2027"></div>
       <div class="field"><label class="label">Description</label><textarea id="upDesc" class="textarea" placeholder="Write description..."></textarea></div>
       <div class="field"><label class="label">Tags</label><input id="upTags" class="input" placeholder="shorts, viral, hindi"></div>
       <div class="field"><label class="label">Drive Link / File</label><input id="upFile" class="input" placeholder="https://drive.google.com/..."></div>
 
       <input type="hidden" id="upUnlistedTime">
       <div class="time-card" onclick="openDarkTimePicker('upUnlistedTime', 'Unlisted Upload Time')">
-        <div class="tc-row"><span class="label" style="margin:0">1. Unlisted Upload Time</span><span class="badge b-amber" id="unlistedCountdown">in 1h</span></div>
+        <div class="tc-row"><span class="label" style="margin:0">1. Unlisted Upload Time</span><span class="badge b-red" id="unlistedCountdown">in 1h</span></div>
         <div class="tc-val" id="upUnlistedDisplay">--</div>
       </div>
 
@@ -335,7 +373,7 @@
 
       <div class="grid-2" style="margin-bottom:0">
         <button class="btn btn-ghost btn-full" onclick="openLivePreview()">Preview</button>
-        <button class="btn btn-amber btn-full" onclick="scheduleVideo()">Queue Video</button>
+        <button class="btn btn-red-solid btn-full" onclick="scheduleVideo()">Queue Video</button>
       </div>
     </div>
   </section>
@@ -360,7 +398,7 @@
         <select id="aiLang" class="select"><option>Hinglish</option><option>Hindi</option><option>English</option></select>
         <select id="aiFmt" class="select" onchange="setAiThumbMode(this.value)"><option value="LONG">16:9 Long</option><option value="SHORT">9:16 Short</option></select>
       </div>
-      <button class="btn btn-amber btn-full" style="margin-bottom:10px" onclick="generateAiCopy()">✨ Generate Copy</button>
+      <button class="btn btn-red-solid btn-full" style="margin-bottom:10px" onclick="generateAiCopy()">✨ Generate Copy</button>
       <div class="field"><input id="aiOutTitle" class="input" placeholder="Generated Title"></div>
       <div class="field"><textarea id="aiOutDesc" class="textarea" placeholder="Generated Description"></textarea></div>
       <div class="field"><input id="aiOutTags" class="input" placeholder="Generated Tags"></div>
@@ -378,22 +416,22 @@
         <div class="drop-title" id="aiPhotoStatus">🖼️ Upload Thumbnail Photo to Edit</div>
         <div class="drop-sub">Select image for AI styling & text</div>
       </div>
-      <div class="field"><input id="aiThumbPrompt" class="input" placeholder="AI Edit Prompt (e.g. Neon glow, bold badge)"></div>
-      <button class="btn btn-amber btn-full" style="margin-bottom:10px" onclick="generateAiThumbnail()">🤖 Generate / Apply AI Style</button>
+      <div class="field"><input id="aiThumbPrompt" class="input" placeholder="AI Edit Prompt (e.g. Crimson glow, bold badge)"></div>
+      <button class="btn btn-red-solid btn-full" style="margin-bottom:10px" onclick="generateAiThumbnail()">🤖 Generate / Apply AI Style</button>
       <div class="field"><input id="thumbText" class="input" value="TOP 5 AI TOOLS" oninput="drawThumb()"></div>
       <div class="grid-2">
         <input id="thumbSub" class="input" value="100% FREE" oninput="drawThumb()">
-        <input id="thumbSize" type="range" min="22" max="74" value="44" style="accent-color:var(--amber)" oninput="drawThumb()">
+        <input id="thumbSize" type="range" min="22" max="74" value="44" style="accent-color:var(--accent)" oninput="drawThumb()">
       </div>
       <div class="color-row" style="margin-bottom:11px">
-        <div class="color-dot" style="background:linear-gradient(135deg,#1c170f,#b45309)" onclick="setThumbTheme('#1c170f','#b45309')"></div>
         <div class="color-dot" style="background:linear-gradient(135deg,#1f0606,#dc2626)" onclick="setThumbTheme('#1f0606','#dc2626')"></div>
+        <div class="color-dot" style="background:linear-gradient(135deg,#09090b,#991b1b)" onclick="setThumbTheme('#09090b','#991b1b')"></div>
         <div class="color-dot" style="background:linear-gradient(135deg,#042f2e,#0d9488)" onclick="setThumbTheme('#042f2e','#0d9488')"></div>
-        <div class="color-dot" style="background:linear-gradient(135deg,#0f172a,#7c3aed)" onclick="setThumbTheme('#0f172a','#7c3aed')"></div>
-        <button class="btn btn-red btn-sm" style="margin-left:auto" onclick="clearThumbBg()">Clear Photo</button>
+        <div class="color-dot" style="background:linear-gradient(135deg,#0f172a,#2563eb)" onclick="setThumbTheme('#0f172a','#2563eb')"></div>
+        <button class="btn btn-red-soft btn-sm" style="margin-left:auto" onclick="clearThumbBg()">Clear Photo</button>
       </div>
       <div class="grid-2" style="margin-bottom:6px">
-        <button class="btn btn-amber" onclick="attachCanvasToUploader()">Use in Composer</button>
+        <button class="btn btn-red-solid" onclick="attachCanvasToUploader()">Use in Composer</button>
         <button class="btn btn-ghost" onclick="downloadThumb()">Download PNG</button>
       </div>
       <canvas id="aiCanvas" width="640" height="360"></canvas>
@@ -407,10 +445,10 @@
     <div class="card">
       <div class="sec-head">
         <div class="sec-title">Database View</div>
-        <button class="btn btn-amber btn-sm" onclick="syncSheet()">↻ Sync</button>
+        <button class="btn btn-red-solid btn-sm" onclick="syncSheet()">↻ Sync</button>
       </div>
       <div class="grid-2">
-        <button id="shBtnQueue" class="btn btn-amber btn-sm" onclick="setSheetView('QUEUE')">Video Queue</button>
+        <button id="shBtnQueue" class="btn btn-red-solid btn-sm" onclick="setSheetView('QUEUE')">Video Queue</button>
         <button id="shBtnApi" class="btn btn-ghost btn-sm" onclick="setSheetView('API')">Channels API</button>
       </div>
       <div id="sheetContent" class="table-wrap"></div>
@@ -420,7 +458,7 @@
   <!-- 5. ENGINE ROOM -->
   <section id="tab-engine" class="tab-pane">
     <div class="page-h1">Engine room</div>
-    <div class="page-sub">Connect Google Sheet, Drive, Channels, Proxy, and Backup everything.</div>
+    <div class="page-sub">Connect Google Sheet, Drive, Channels, Proxy, Theme, and Backup everything.</div>
 
     <div class="seg">
       <button class="seg-btn active" onclick="switchEngineSub('SETUP', this)">Connection</button>
@@ -429,10 +467,15 @@
     </div>
 
     <div id="eng-SETUP">
-      <div class="card card-amber">
-        <div class="sec-title" style="margin-bottom:4px">Install the app</div>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Add YT Studio to your home screen — full screen, quick to open, works offline.</div>
-        <button class="btn btn-amber btn-full" onclick="installPWA()">↓ Install YT Studio</button>
+      <div class="card card-accent">
+        <div class="sec-head" style="margin-bottom:4px">
+          <div class="sec-title">Appearance (Theme)</div>
+          <span class="badge b-red" id="themeStatusBadge">Dark Mode</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:0">
+          <button class="btn btn-ghost btn-full" onclick="setTheme('dark')">🌙 Dark Mode</button>
+          <button class="btn btn-ghost btn-full" onclick="setTheme('light')">☀️ Light Mode</button>
+        </div>
       </div>
 
       <div class="card">
@@ -446,26 +489,27 @@
           <div class="field" style="margin:0"><label class="label">Drive Folder</label><input id="setDriveUrl" class="input" placeholder="Folder URL"></div>
         </div>
         <div class="field"><label class="label">Termux Server URL</label><input id="setTermuxUrl" class="input" placeholder="http://127.0.0.1:5000"></div>
-        <div class="grid-2" style="margin-bottom:0">
-          <button class="btn btn-amber btn-full" onclick="saveSettings()">Save & test</button>
-          <button class="btn btn-ghost btn-full" onclick="exportBackup()">↓ Backup JSON</button>
-        </div>
+        <button class="btn btn-red-solid btn-full" onclick="saveSettings()">Save & Test Connection</button>
       </div>
 
-      <div class="card">
-        <div class="sec-title" style="margin-bottom:10px">Restore Backup</div>
-        <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
-        <div class="grid-2" style="margin-bottom:0">
-          <button class="btn btn-ghost btn-full" onclick="document.getElementById('importBackupInput').click()">↑ Upload Backup</button>
-          <button class="btn btn-red btn-full" onclick="resetAll()">Reset Demo</button>
+      <div class="card card-accent">
+        <div class="sec-title" style="margin-bottom:6px">💾 Download Data & Backup</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:12px;line-height:1.45">
+          Apne saare saved Channels, API Keys, Proxies, aur Scheduled Videos ki JSON file download ya upload/restore karo.
         </div>
+        <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+        <div class="grid-2" style="margin-bottom:10px">
+          <button class="btn btn-red-solid btn-full" onclick="exportBackup()">↓ Download Data</button>
+          <button class="btn btn-ghost btn-full" onclick="document.getElementById('importBackupInput').click()">↑ Upload Backup</button>
+        </div>
+        <button class="btn btn-red-soft btn-full" onclick="resetAll()">Reset All Demo Data</button>
       </div>
     </div>
 
     <div id="eng-CHANNELS" style="display:none">
       <div class="sec-head">
         <div class="sec-title">Connected Channels</div>
-        <button class="btn btn-amber btn-sm" onclick="openAddChannelModal()">+ Add</button>
+        <button class="btn btn-red-solid btn-sm" onclick="openAddChannelModal()">+ Add</button>
       </div>
       <div id="channelList"></div>
     </div>
@@ -476,7 +520,7 @@
         <div class="field"><input id="pxLabel" class="input" placeholder="India 4G Proxy"></div>
         <div class="grid-2"><input id="pxHost" class="input" placeholder="Host / IP"><input id="pxPort" class="input" placeholder="Port"></div>
         <div class="grid-2"><input id="pxUser" class="input" placeholder="Username"><input id="pxPass" class="input" type="password" placeholder="Password"></div>
-        <button class="btn btn-amber btn-full" onclick="addProxy()">Save Proxy</button>
+        <button class="btn btn-red-solid btn-full" onclick="addProxy()">Save Proxy</button>
       </div>
       <div id="proxyList"></div>
     </div>
@@ -514,7 +558,7 @@
   </div>
 </div>
 
-<!-- DARK TIME PICKER MODAL -->
+<!-- DARK/LIGHT TIME PICKER MODAL -->
 <div id="dtPickerModal" class="modal-bg">
   <div class="modal">
     <div class="modal-head"><div class="modal-title" id="dtModalTitle">Set Date & Time</div><button class="btn btn-ghost btn-sm" onclick="closeModal('dtPickerModal')">✕</button></div>
@@ -530,7 +574,7 @@
       <select id="dtMin" class="select"></select>
       <select id="dtAmPm" class="select"><option>AM</option><option>PM</option></select>
     </div>
-    <button class="btn btn-amber btn-full" onclick="confirmDarkTimePicker()">✓ Set Time</button>
+    <button class="btn btn-red-solid btn-full" onclick="confirmDarkTimePicker()">✓ Set Time</button>
   </div>
 </div>
 
@@ -550,7 +594,7 @@
       <select id="evEngine" class="select"><option value="CLOUD">Cloud (Drive)</option><option value="TERMUX">Termux (Proxy)</option></select>
       <select id="evNetwork" class="select"><option value="MOBILE">Mobile Data</option><option value="WIFI">Wi-Fi</option><option value="PROXY">Proxy</option></select>
     </div>
-    <button class="btn btn-amber btn-full" onclick="saveVideoEdit()">Save Changes</button>
+    <button class="btn btn-red-solid btn-full" onclick="saveVideoEdit()">Save Changes</button>
   </div>
 </div>
 
@@ -575,19 +619,19 @@
     <div class="field"><label class="label">Client ID</label><input id="cmClientId" class="input" placeholder="xxxx.apps.googleusercontent.com"></div>
     <div class="field"><label class="label">Client Secret</label><input id="cmSecret" type="password" class="input" placeholder="GOCSPX-..."></div>
     <div class="field"><label class="label">Refresh Token</label><input id="cmToken" type="password" class="input" placeholder="1//0g..."></div>
-    <button class="btn btn-amber btn-full" onclick="saveChannel()">Save Channel</button>
+    <button class="btn btn-red-solid btn-full" onclick="saveChannel()">Save Channel</button>
   </div>
 </div>
 
 <script>
-const KEY = 'yt_studio_amber_pro_v2';
+const KEY = 'yt_studio_red_pro_v3';
 const defaultTime = (m) => {
   const d = new Date(Date.now() + m * 60000);
   const p = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 const DEFAULT_DATA = {
-  live: true, filter: 'PENDING', uploadFormat: 'LONG', aiThumbMode: 'LONG', selectedEngine: 'CLOUD', selectedNetwork: 'MOBILE', sheetView: 'QUEUE',
+  theme: 'dark', live: true, filter: 'PENDING', uploadFormat: 'LONG', aiThumbMode: 'LONG', selectedEngine: 'CLOUD', selectedNetwork: 'MOBILE', sheetView: 'QUEUE',
   settings: { gasUrl: '', sheetUrl: '', driveUrl: '', termuxUrl: '', geminiKey: '' },
   proxies: [{ id: 'px1', label: 'India 4G Proxy', host: '103.21.44.12', port: '8080', user: 'user01', pass: 'pass123' }],
   channels: [
@@ -595,10 +639,10 @@ const DEFAULT_DATA = {
     { id: 'ch2', name: 'Daily Shorts Hub', handle: '@dailyshortshub', subs: '8.1K', net: 'WIFI', proxyId: '', clientId: '', secret: '', token: '' }
   ],
   videos: [],
-  logs: ['[System] YT Studio Pro initialized.']
+  logs: ['[System] YT Studio Red Pro initialized.']
 };
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
-let currentVideoUrl = '', currentVideoName = '', currentThumbData = '', lockedFrameSec = '', dtTargetId = '', thumbBgImg = null, thumbColors = ['#1c170f', '#b45309'];
+let currentVideoUrl = '', currentVideoName = '', currentThumbData = '', lockedFrameSec = '', dtTargetId = '', thumbBgImg = null, thumbColors = ['#1f0606', '#dc2626'];
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
 function log(msg) { db.logs.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`); db.logs = db.logs.slice(0, 30); renderLogs(); save(); }
 function toast(msg) { const e = document.getElementById('toast'); e.textContent = msg; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2200); }
@@ -606,6 +650,18 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 function fmtTime(val) { if (!val) return '-'; const d = new Date(val); return isNaN(d) ? '-' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · ' + d.toLocaleDateString([], { day: 'numeric', month: 'short' }); }
 function fmtSec(s) { s = Math.max(0, Math.floor(s || 0)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 function getChName(id) { return db.channels.find(c => c.id === id)?.name || 'Channel'; }
+
+/* THEME SWITCHER (DARK / LIGHT) */
+function setTheme(t) {
+  db.theme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeToggleBtn').textContent = t === 'light' ? '🌙' : '☀️';
+  const b = document.getElementById('themeStatusBadge');
+  if (b) b.textContent = t === 'light' ? 'Light Mode' : 'Dark Mode';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#f4f5f7' : '#0a0909');
+  save();
+}
+function toggleTheme() { setTheme(db.theme === 'light' ? 'dark' : 'light'); toast(db.theme === 'light' ? 'Light Mode ON' : 'Dark Mode ON'); }
 
 function switchTab(tab, btn) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -657,11 +713,11 @@ function renderQueue() {
   const list = db.videos.filter(v => db.filter === 'ALL' || v.status === db.filter);
   const el = document.getElementById('videoList');
   if (!list.length) {
-    el.innerHTML = `<div class="empty-card"><div style="font-size:34px;color:var(--amber)">▤</div><div class="empty-title">Queue is empty</div><div class="empty-sub">Tap + to add a batch of videos.<br>One goes out on your schedule.</div><button class="btn btn-amber" onclick="switchTab('upload')">Compose video</button></div>`;
+    el.innerHTML = `<div class="empty-card"><div style="font-size:34px;color:var(--accent)">▤</div><div class="empty-title">Queue is empty</div><div class="empty-sub">Tap + to add a batch of videos.<br>One goes out on your schedule.</div><button class="btn btn-red-solid" onclick="switchTab('upload')">Compose video</button></div>`;
   } else {
     el.innerHTML = list.map(v => {
-      const bCls = v.status === 'PUBLISHED' ? 'b-green' : (v.status === 'UNLISTED_DONE' ? 'b-blue' : 'b-amber');
-      return `<div class="v-card"><div class="v-top"><div style="display:flex;gap:10px;align-items:center;min-width:0">${v.thumbData?`<img class="v-thumb ${v.format==='SHORT'?'short':''}" src="${v.thumbData}">`:''}<div class="v-title">${v.title}</div></div><span class="badge ${bCls}">${v.status.replace('_DONE','')}</span></div><div class="v-meta"><span class="badge b-amber">${v.format}</span><span class="badge b-muted">${getChName(v.channelId)}</span><span class="badge b-muted">${v.network}</span>${v.frameSec?`<span class="badge b-muted">Frame ${v.frameSec}</span>`:''}</div><div class="v-times"><span>Unlisted: <b>${fmtTime(v.unlistedTime)}</b></span><span>Public: <b>${fmtTime(v.publicTime)}</b></span></div><div class="v-actions"><button class="btn btn-ghost btn-sm" onclick="openEditVideo('${v.id}')">✎ Edit</button><button class="btn btn-red btn-sm" onclick="db.videos=db.videos.filter(x=>x.id!=='${v.id}');save();renderAll()">Delete</button></div></div>`;
+      const bCls = v.status === 'PUBLISHED' ? 'b-green' : (v.status === 'UNLISTED_DONE' ? 'b-blue' : 'b-red');
+      return `<div class="v-card"><div class="v-top"><div style="display:flex;gap:10px;align-items:center;min-width:0">${v.thumbData?`<img class="v-thumb ${v.format==='SHORT'?'short':''}" src="${v.thumbData}">`:''}<div class="v-title">${v.title}</div></div><span class="badge ${bCls}">${v.status.replace('_DONE','')}</span></div><div class="v-meta"><span class="badge b-red">${v.format}</span><span class="badge b-muted">${getChName(v.channelId)}</span><span class="badge b-muted">${v.network}</span>${v.frameSec?`<span class="badge b-muted">Frame ${v.frameSec}</span>`:''}</div><div class="v-times"><span>Unlisted: <b>${fmtTime(v.unlistedTime)}</b></span><span>Public: <b>${fmtTime(v.publicTime)}</b></span></div><div class="v-actions"><button class="btn btn-ghost btn-sm" onclick="openEditVideo('${v.id}')">✎ Edit</button><button class="btn btn-red-soft btn-sm" onclick="db.videos=db.videos.filter(x=>x.id!=='${v.id}');save();renderAll()">Delete</button></div></div>`;
     }).join('');
   }
   renderLogs();
@@ -767,7 +823,7 @@ function openLivePreview() {
   document.getElementById('previewModalTitle').textContent = fmt === 'SHORT' ? 'Shorts Live Preview' : 'Long Feed Preview';
   document.getElementById('previewModalBody').innerHTML = fmt === 'SHORT'
     ? `<div class="yt-short">${currentVideoUrl ? `<video src="${currentVideoUrl}" controls autoplay playsinline loop></video>` : `<img src="${thumb}">`}<div class="yt-short-ov"><div style="font-size:12px;font-weight:800;color:#fff">${ch.handle}</div><div style="font-size:12px;color:#eee">${title}</div></div></div>`
-    : `<div class="yt-feed">${currentVideoUrl ? `<video src="${currentVideoUrl}" poster="${currentThumbData}" controls playsinline></video>` : `<img src="${thumb}">`}<div style="padding:12px"><div style="font-size:14px;font-weight:700;color:#fff">${title}</div><div style="font-size:11px;color:var(--muted);margin-top:3px">${ch.name} · Scheduled</div></div></div>`;
+    : `<div class="yt-feed">${currentVideoUrl ? `<video src="${currentVideoUrl}" poster="${currentThumbData}" controls playsinline></video>` : `<img src="${thumb}">`}<div style="padding:12px"><div style="font-size:14px;font-weight:700;color:#fff">${title}</div><div style="font-size:11px;color:#aaa;margin-top:3px">${ch.name} · Scheduled</div></div></div>`;
   document.getElementById('previewModal').classList.add('open');
 }
 
@@ -839,7 +895,7 @@ function setAiThumbMode(m) {
 }
 function generateAiThumbnail() {
   const p = document.getElementById('aiThumbPrompt').value.trim();
-  const pals = [['#1c170f','#b45309'], ['#1f0606','#dc2626'], ['#042f2e','#0d9488'], ['#0f172a','#7c3aed']];
+  const pals = [['#1f0606','#dc2626'], ['#09090b','#991b1b'], ['#042f2e','#0d9488'], ['#0f172a','#2563eb']];
   thumbColors = pals[Math.floor(Math.random() * pals.length)];
   if (p) document.getElementById('thumbText').value = p.split(',')[0].slice(0, 22).toUpperCase();
   drawThumb(); toast(thumbBgImg ? 'AI style applied on your photo!' : 'AI Thumbnail ready!');
@@ -858,9 +914,9 @@ function drawThumb() {
   ctx.textAlign = 'center'; ctx.font = `900 ${db.aiThumbMode==='SHORT'?sz*0.72:sz}px sans-serif`;
   ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
   ctx.strokeText((document.getElementById('thumbText').value||'YT STUDIO').toUpperCase(), c.width/2, c.height/2 + 8, c.width - 30);
-  ctx.fillStyle = '#f5a623'; ctx.fillText((document.getElementById('thumbText').value||'YT STUDIO').toUpperCase(), c.width/2, c.height/2 + 8, c.width - 30);
+  ctx.fillStyle = '#ffffff'; ctx.fillText((document.getElementById('thumbText').value||'YT STUDIO').toUpperCase(), c.width/2, c.height/2 + 8, c.width - 30);
   const sub = document.getElementById('thumbSub').value.trim();
-  if (sub) { ctx.fillStyle = '#f5f0e8'; ctx.font = 'bold 16px sans-serif'; ctx.fillText(sub.toUpperCase(), c.width/2, c.height/2 + 38); }
+  if (sub) { ctx.fillStyle = '#ef4444'; ctx.fillRect(c.width/2 - 85, c.height/2 + 24, 170, 30); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(sub.toUpperCase(), c.width/2, c.height/2 + 44); }
 }
 function attachCanvasToUploader() {
   selectUploadFormat(db.aiThumbMode);
@@ -874,8 +930,8 @@ function downloadThumb() { const a = document.createElement('a'); a.download = '
 
 function setSheetView(v) { db.sheetView = v; renderSheet(); }
 function renderSheet() {
-  document.getElementById('shBtnQueue').className = db.sheetView === 'QUEUE' ? 'btn btn-amber btn-sm' : 'btn btn-ghost btn-sm';
-  document.getElementById('shBtnApi').className = db.sheetView === 'API' ? 'btn btn-amber btn-sm' : 'btn btn-ghost btn-sm';
+  document.getElementById('shBtnQueue').className = db.sheetView === 'QUEUE' ? 'btn btn-red-solid btn-sm' : 'btn btn-ghost btn-sm';
+  document.getElementById('shBtnApi').className = db.sheetView === 'API' ? 'btn btn-red-solid btn-sm' : 'btn btn-ghost btn-sm';
   document.getElementById('sheetContent').innerHTML = db.sheetView === 'QUEUE'
     ? (db.videos.length ? `<table><thead><tr><th>Title</th><th>Type</th><th>Channel</th><th>Unlisted</th><th>Public</th><th>Status</th></tr></thead><tbody>${db.videos.map(v=>`<tr><td>${v.title}</td><td>${v.format}</td><td>${getChName(v.channelId)}</td><td>${fmtTime(v.unlistedTime)}</td><td>${fmtTime(v.publicTime)}</td><td>${v.status}</td></tr>`).join('')}</tbody></table>` : `<div style="font-size:12px;color:var(--muted);padding:12px 0">No queued videos yet.</div>`)
     : `<table><thead><tr><th>Channel</th><th>Net</th><th>Client ID</th><th>Token</th><th>Action</th></tr></thead><tbody>${db.channels.map(c=>`<tr><td>${c.name}</td><td>${c.net}</td><td>${c.clientId?c.clientId.slice(0,10)+'…':'—'}</td><td>${c.token?'••••':'—'}</td><td><button class="btn btn-ghost btn-sm" onclick="openEditChannel('${c.id}')">Edit</button></td></tr>`).join('')}</tbody></table>`;
@@ -890,7 +946,7 @@ function selectCmNet(n) {
 function renderChannels() {
   document.getElementById('channelList').innerHTML = db.channels.map(c => {
     const apiOk = c.clientId && c.secret && c.token;
-    return `<div class="card"><div class="sec-head" style="margin-bottom:8px"><div><div class="sec-title">${c.name}</div><div style="font-size:11px;color:var(--muted)">${c.handle} · ${c.subs||'0'} · ${c.net}</div></div><span class="badge ${apiOk?'b-green':'b-amber'}">${apiOk?'API Ready':'API Pending'}</span></div><div class="grid-2" style="margin-bottom:0"><button class="btn btn-ghost btn-sm" onclick="openEditChannel('${c.id}')">Edit API</button><button class="btn btn-red btn-sm" onclick="db.channels=db.channels.filter(x=>x.id!=='${c.id}');save();renderAll()">Remove</button></div></div>`;
+    return `<div class="card"><div class="sec-head" style="margin-bottom:8px"><div><div class="sec-title">${c.name}</div><div style="font-size:11px;color:var(--muted)">${c.handle} · ${c.subs||'0'} · ${c.net}</div></div><span class="badge ${apiOk?'b-green':'b-red'}">${apiOk?'API Ready':'API Pending'}</span></div><div class="grid-2" style="margin-bottom:0"><button class="btn btn-ghost btn-sm" onclick="openEditChannel('${c.id}')">Edit API</button><button class="btn btn-red-soft btn-sm" onclick="db.channels=db.channels.filter(x=>x.id!=='${c.id}');save();renderAll()">Remove</button></div></div>`;
   }).join('');
 }
 function openAddChannelModal() {
@@ -919,7 +975,7 @@ function addProxy() {
   save(); renderAll(); toast('Proxy saved');
 }
 function renderProxies() {
-  document.getElementById('proxyList').innerHTML = db.proxies.map(p=>`<div class="card"><div class="sec-head" style="margin:0"><div><div class="sec-title">${p.label}</div><div style="font-size:11px;color:var(--muted)">${p.host}:${p.port}</div></div><button class="btn btn-red btn-sm" onclick="db.proxies=db.proxies.filter(x=>x.id!=='${p.id}');save();renderAll()">Delete</button></div></div>`).join('');
+  document.getElementById('proxyList').innerHTML = db.proxies.map(p=>`<div class="card"><div class="sec-head" style="margin:0"><div><div class="sec-title">${p.label}</div><div style="font-size:11px;color:var(--muted)">${p.host}:${p.port}</div></div><button class="btn btn-red-soft btn-sm" onclick="db.proxies=db.proxies.filter(x=>x.id!=='${p.id}');save();renderAll()">Delete</button></div></div>`).join('');
 }
 function fillProxySelects() {
   const opts = db.proxies.map(p => `<option value="${p.id}">${p.label} (${p.host})</option>`).join('');
@@ -933,9 +989,27 @@ function saveSettings() {
   db.settings.termuxUrl = document.getElementById('setTermuxUrl').value.trim();
   save(); document.getElementById('connStatus').textContent = db.settings.gasUrl ? 'Connected' : 'Local'; toast('Settings saved');
 }
-function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})); a.download = 'yt-studio-backup.json'; a.click(); toast('Backup downloaded'); }
-function importBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { db = JSON.parse(ev.target.result); save(); renderAll(); toast('Backup restored'); } catch(err) { toast('Invalid JSON'); } }; r.readAsText(f); }
-function resetAll() { localStorage.removeItem(KEY); db = JSON.parse(JSON.stringify(DEFAULT_DATA)); save(); renderAll(); toast('Reset done'); }
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `yt-studio-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('Backup JSON downloaded!');
+}
+function importBackup(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed || !parsed.channels) return toast('Invalid backup file');
+      db = parsed; save(); setTheme(db.theme || 'dark'); renderAll(); toast('Backup restored!');
+    } catch(err) { toast('Invalid JSON'); }
+  };
+  r.readAsText(f);
+}
+function resetAll() { localStorage.removeItem(KEY); db = JSON.parse(JSON.stringify(DEFAULT_DATA)); save(); setTheme('dark'); renderAll(); toast('Demo data reset'); }
 
 function renderAll() {
   document.getElementById('upChannel').innerHTML = db.channels.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
@@ -948,6 +1022,7 @@ function renderAll() {
   document.getElementById('connStatus').textContent = db.settings.gasUrl ? 'Connected' : 'Local';
   renderQueue(); renderSheet(); renderChannels(); renderProxies();
 }
+setTheme(db.theme || 'dark');
 document.getElementById('upUnlistedTime').value = defaultTime(60);
 document.getElementById('upPublicTime').value = defaultTime(90);
 updateTimeBadges(); setAiThumbMode('LONG'); renderAll();
