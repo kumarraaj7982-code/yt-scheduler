@@ -1249,7 +1249,43 @@ function renderSheet() {
     ? (db.videos.length ? `<table><thead><tr><th>Title</th><th>Type</th><th>Channel</th><th>Unlisted</th><th>Public</th><th>Status</th></tr></thead><tbody>${db.videos.map(v=>`<tr><td>${v.title}</td><td>${v.format}</td><td>${getChName(v.channelId)}</td><td>${fmtTime(v.unlistedTime)}</td><td>${fmtTime(v.publicTime)}</td><td>${v.status}</td></tr>`).join('')}</tbody></table>` : `<div style="font-size:12px;color:var(--muted);padding:12px 0">No queued videos yet.</div>`)
     : `<table><thead><tr><th>Channel</th><th>Net</th><th>Client ID</th><th>Token</th><th>Action</th></tr></thead><tbody>${db.channels.map(c=>`<tr><td>${c.name}</td><td>${c.net}</td><td>${c.clientId?c.clientId.slice(0,10)+'…':'—'}</td><td>${c.token?'••••':'—'}</td><td><button class="btn btn-ghost btn-sm" onclick="openEditChannel('${c.id}')">Edit</button></td></tr>`).join('')}</tbody></table>`;
 }
-function syncSheet() { if (!db.settings.gasUrl) return toast('Add Apps Script URL in Engine first'); log('Syncing to Google Sheet...'); toast('Synced!'); }
+
+async function syncChannelsToSheet(silent = false) {
+  const gasUrl = (db.settings.gasUrl || '').trim();
+  if (!gasUrl) {
+    if (!silent) toast('Pehle Engine → Connection mein Web App URL save karo');
+    return false;
+  }
+  try {
+    const res = await fetch(gasUrl, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'syncChannels',
+        channels: db.channels
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      log(`Synced ${data.count} channel(s) to Google Sheet`);
+      if (!silent) toast(`Channels Synced (${data.count}) ✓`);
+      return true;
+    } else {
+      log(`Channel Sync Error: ${data.error}`);
+      if (!silent) toast('Channel sync failed');
+      return false;
+    }
+  } catch (err) {
+    log(`Channel Sync Error: ${err.message}`);
+    if (!silent) toast('Network error while syncing channels');
+    return false;
+  }
+}
+
+async function syncSheet() {
+  if (!db.settings.gasUrl) return toast('Add Apps Script URL in Engine first');
+  log('Syncing channels to Google Sheet...');
+  await syncChannelsToSheet(false);
+}
 
 function selectCmNet(n) {
   document.getElementById('cmNet').value = n;
@@ -1275,11 +1311,26 @@ function openEditChannel(id) {
   document.getElementById('cmClientId').value = c.clientId || ''; document.getElementById('cmSecret').value = c.secret || ''; document.getElementById('cmToken').value = c.token || '';
   document.getElementById('channelModal').classList.add('open');
 }
-function saveChannel() {
+async function saveChannel() {
   const id = document.getElementById('cmId').value;
-  const obj = { id: id || 'ch' + Date.now(), name: document.getElementById('cmName').value.trim() || 'Channel', handle: document.getElementById('cmHandle').value.trim() || '@ch', subs: document.getElementById('cmSubs').value.trim() || '0', net: document.getElementById('cmNet').value, proxyId: document.getElementById('cmProxy').value, clientId: document.getElementById('cmClientId').value.trim(), secret: document.getElementById('cmSecret').value.trim(), token: document.getElementById('cmToken').value.trim() };
-  if (id) db.channels[db.channels.findIndex(x => x.id === id)] = obj; else db.channels.push(obj);
-  save(); closeModal('channelModal'); renderAll(); toast('Channel saved');
+  const obj = {
+    id: id || 'ch' + Date.now(),
+    name: document.getElementById('cmName').value.trim() || 'Channel',
+    handle: document.getElementById('cmHandle').value.trim() || '@ch',
+    subs: document.getElementById('cmSubs').value.trim() || '0',
+    net: document.getElementById('cmNet').value,
+    proxyId: document.getElementById('cmProxy').value,
+    clientId: document.getElementById('cmClientId').value.trim(),
+    secret: document.getElementById('cmSecret').value.trim(),
+    token: document.getElementById('cmToken').value.trim()
+  };
+  if (id) db.channels[db.channels.findIndex(x => x.id === id)] = obj;
+  else db.channels.push(obj);
+  save();
+  closeModal('channelModal');
+  renderAll();
+  toast('Channel saved! Sheet sync ho raha hai...');
+  await syncChannelsToSheet(false);
 }
 function addProxy() {
   const label = document.getElementById('pxLabel').value.trim(); if (!label) return toast('Enter label');
