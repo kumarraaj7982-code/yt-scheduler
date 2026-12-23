@@ -78,6 +78,7 @@
   .btn-red { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
   .btn-blue { background: var(--blue); color: #fff; }
   .btn-amber { background: var(--amber); color: #1c1917; }
+  .btn-purple { background: var(--purple); color: #fff; }
   .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text); border-color: var(--border); }
   .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
   .btn-full { width: 100%; padding: 11px; font-size: 13px; }
@@ -118,6 +119,7 @@
   .v-times { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
   .v-actions { display: flex; gap: 6px; justify-content: flex-end; }
   .v-thumb-mini { width: 64px; height: 36px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+  .v-thumb-mini.short { width: 32px; height: 56px; }
 
   .terminal { background: #0b0b0f; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-top: 12px; }
   .term-head { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); }
@@ -138,8 +140,16 @@
   .upload-drop-title { font-size: 12.5px; font-weight: 700; color: #fff; margin-bottom: 3px; }
   .upload-drop-sub { font-size: 10.5px; color: var(--muted); }
   .preview-box { margin-top: 8px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #000; display: none; }
-  .preview-box video, .preview-box img { width: 100%; max-height: 180px; object-fit: contain; display: block; }
-  .file-info { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); padding: 6px 10px; background: #14141a; }
+  .preview-box video, .preview-box img { width: 100%; max-height: 220px; object-fit: contain; display: block; margin: 0 auto; }
+  .file-info { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); padding: 6px 10px; background: #14141a; gap: 8px; }
+
+  .frame-picker-box {
+    background: rgba(168, 85, 247, 0.08); border: 1.5px solid rgba(168, 85, 247, 0.4);
+    border-radius: 14px; padding: 12px; margin-bottom: 10px;
+  }
+  .frame-slider-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .frame-slider-row input[type=range] { flex: 1; accent-color: var(--purple); }
+  .frame-note { font-size: 10.5px; color: #d8b4fe; line-height: 1.4; margin-bottom: 8px; }
 
   .time-card { background: var(--bg-input); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 9px; cursor: pointer; }
   .time-card.unlisted-active { border-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
@@ -163,6 +173,7 @@
     color: var(--muted); transition: 0.15s;
   }
   .sel-card.active { border-color: var(--blue); background: var(--blue-soft); color: #93c5fd; }
+  .sel-card.short-active { border-color: var(--purple); background: var(--purple-soft); color: #e9d5ff; }
   .sel-card.net-active { border-color: var(--green); background: var(--green-soft); color: #34d399; }
 
   .table-wrap { overflow-x: auto; }
@@ -186,9 +197,32 @@
   .color-row { display: flex; align-items: center; gap: 8px; }
   .color-dot { width: 28px; height: 28px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); cursor: pointer; }
 
+  /* LIVE YOUTUBE PREVIEW */
+  .yt-feed-preview { background: #0f0f0f; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+  .yt-feed-thumb { width: 100%; aspect-ratio: 16/9; background: #1c1c1e; object-fit: cover; display: block; }
+  .yt-feed-body { display: flex; gap: 10px; padding: 12px; }
+  .yt-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#ef4444,#a855f7); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+  .yt-feed-title { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 4px; }
+  .yt-feed-meta { font-size: 11.5px; color: #aaa; }
+
+  .yt-short-preview {
+    width: 240px; aspect-ratio: 9/16; margin: 0 auto; border-radius: 18px; overflow: hidden;
+    position: relative; background: #000; border: 2px solid rgba(255,255,255,0.15);
+  }
+  .yt-short-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .yt-short-overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 14px; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent 55%);
+  }
+  .yt-short-actions {
+    position: absolute; right: 10px; bottom: 68px; display: flex; flex-direction: column; gap: 12px;
+    align-items: center; font-size: 10px; color: #fff; font-weight: 700;
+  }
+
   .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #18181b; border: 1px solid var(--green); color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 200; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
   .toast.show { display: block; }
-  canvas { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; }
+  canvas { display: block; margin: 8px auto 0; border-radius: 10px; border: 1px solid var(--border); max-width: 100%; height: auto; }
+  #aiCanvas.short-canvas { width: 210px; }
 </style>
 </head>
 <body>
@@ -267,30 +301,63 @@
   <!-- UPLOAD TAB -->
   <section id="tab-upload" class="tab-pane">
     <div class="card">
-      <div class="section-title">Schedule New Video</div>
+      <div class="section-title">
+        <span>Schedule New Video</span>
+        <button class="btn btn-purple btn-sm" onclick="openLivePreview()">👁 Live Preview</button>
+      </div>
+
+      <!-- LONG VS SHORTS SELECTOR -->
+      <label class="label">1. Video Format</label>
+      <div class="grid-2">
+        <div id="fmtLong" class="sel-card active" onclick="selectUploadFormat('LONG')">🎬 Long Video (16:9)</div>
+        <div id="fmtShort" class="sel-card" onclick="selectUploadFormat('SHORT')">⚡ YT Short (9:16)</div>
+      </div>
 
       <!-- Video Upload Picker -->
-      <label class="label">1. Upload Video File (or paste Drive link below)</label>
+      <label class="label">2. Upload Video File (or paste Drive link below)</label>
       <input id="upVideoFileInput" type="file" accept="video/*" style="display:none" onchange="handleVideoSelect(event)">
       <div class="upload-drop" onclick="document.getElementById('upVideoFileInput').click()">
         <div class="upload-drop-title">🎬 Tap to Select Video from Phone</div>
-        <div class="upload-drop-sub">MP4, MOV, MKV supported (preview ready)</div>
+        <div class="upload-drop-sub" id="upVideoSub">16:9 Long Video (.mp4 / .mov / .mkv)</div>
       </div>
       <div id="videoPreviewBox" class="preview-box" style="margin-bottom:10px">
-        <video id="videoPreviewEl" controls playsinline></video>
+        <video id="videoPreviewEl" controls playsinline onloadedmetadata="onVideoLoaded()"></video>
         <div class="file-info">
           <span id="videoFileName">video.mp4</span>
           <button class="btn btn-red btn-sm" onclick="clearVideoFile(event)">Remove</button>
         </div>
       </div>
 
-      <!-- Thumbnail Upload Picker -->
-      <label class="label">2. Custom Thumbnail</label>
-      <input id="upThumbInput" type="file" accept="image/*" style="display:none" onchange="handleThumbSelect(event)">
-      <div class="grid-2" style="margin-bottom:8px">
-        <button class="btn btn-ghost" onclick="document.getElementById('upThumbInput').click()">🖼️ Upload Image</button>
-        <button class="btn btn-amber" onclick="switchTab('ai')">🎨 Edit in AI Studio</button>
+      <!-- LONG VIDEO THUMBNAIL SECTION -->
+      <div id="longThumbSection">
+        <label class="label">3. Long Video Thumbnail (Custom Upload)</label>
+        <input id="upThumbInput" type="file" accept="image/*" style="display:none" onchange="handleThumbSelect(event)">
+        <div class="grid-2" style="margin-bottom:8px">
+          <button class="btn btn-ghost" onclick="document.getElementById('upThumbInput').click()">🖼️ Upload 16:9</button>
+          <button class="btn btn-amber" onclick="goToAiThumb('LONG')">✨ AI Thumbnail</button>
+        </div>
       </div>
+
+      <!-- SHORTS THUMBNAIL / EXACT FRAME SELECTOR SECTION -->
+      <div id="shortThumbSection" class="frame-picker-box" style="display:none">
+        <div class="section-title" style="margin-bottom:4px;color:#e9d5ff">
+          <span>3. Shorts Thumbnail Frame Selector</span>
+          <span class="badge b-purple" id="frameTimeBadge">00:00</span>
+        </div>
+        <div class="frame-note">
+          YouTube Shorts mein custom upload ki jagah <b>video ka exact frame</b> thumbnail banta hai. Neeche slider se frame chuno ya apna reference Shorts thumbnail upload karo — app use lock kar dega.
+        </div>
+        <div class="frame-slider-row">
+          <span style="font-size:10.5px;color:#aaa">0s</span>
+          <input id="frameSlider" type="range" min="0" max="60" step="0.1" value="0" oninput="seekVideoFrame(this.value)">
+          <span style="font-size:10.5px;color:#aaa" id="frameMaxLabel">60s</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:0">
+          <button class="btn btn-purple btn-sm" onclick="captureExactFrame()">📸 Lock Exact Frame</button>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('upThumbInput').click()">🖼️ Ref Thumbnail</button>
+        </div>
+      </div>
+
       <div id="thumbPreviewBox" class="preview-box" style="margin-bottom:10px">
         <img id="thumbPreviewEl" alt="Thumbnail Preview">
         <div class="file-info">
@@ -347,7 +414,10 @@
         <select id="upProxySelect" class="select"></select>
       </div>
 
-      <button class="btn btn-green btn-full" onclick="scheduleVideo()">Schedule Video (Unlisted → Public)</button>
+      <div class="grid-2" style="margin-bottom:0">
+        <button class="btn btn-ghost btn-full" onclick="openLivePreview()">👁 Preview</button>
+        <button class="btn btn-green btn-full" onclick="scheduleVideo()">Schedule ✓</button>
+      </div>
     </div>
   </section>
 
@@ -358,28 +428,42 @@
       <div class="field"><label class="label">Gemini API Key</label><input id="aiGeminiKey" type="password" class="input" placeholder="AIzaSy..."></div>
       <button class="btn btn-ghost btn-sm" onclick="saveAiKeys()">Save API Key</button>
     </div>
+
     <div class="card">
       <div class="section-title">Title, Description & Tags Generator</div>
       <div class="field"><label class="label">Video Topic / Idea</label><input id="aiTopic" class="input" placeholder="e.g. Best Free Video Editing App on Mobile"></div>
       <div class="grid-2">
         <select id="aiLang" class="select"><option value="Hinglish">Hinglish</option><option value="Hindi">Hindi</option><option value="English">English</option></select>
-        <select id="aiFmt" class="select"><option value="16:9 Video">16:9 Video</option><option value="9:16 Short">9:16 Short</option></select>
+        <select id="aiFmt" class="select" onchange="setAiThumbMode(this.value)"><option value="LONG">16:9 Long Video</option><option value="SHORT">9:16 YT Short</option></select>
       </div>
-      <button class="btn btn-blue btn-full" style="margin-bottom:10px" onclick="generateAiCopy()">✨ Generate with AI</button>
+      <button class="btn btn-blue btn-full" style="margin-bottom:10px" onclick="generateAiCopy()">✨ Generate Title, Desc & Tags</button>
       <div class="field"><input id="aiOutTitle" class="input" placeholder="Generated Title"></div>
       <div class="field"><textarea id="aiOutDesc" class="textarea" placeholder="Generated Description"></textarea></div>
       <div class="field"><input id="aiOutTags" class="input" placeholder="Generated Tags"></div>
-      <button class="btn btn-green btn-full" onclick="sendAiToUploader()">Send to Uploader →</button>
+      <button class="btn btn-green btn-full" onclick="sendAiToUploader()">Send Copy to Uploader →</button>
     </div>
+
+    <!-- SEPARATE LONG & SHORTS AI THUMBNAIL STUDIO -->
     <div class="card">
-      <div class="section-title">Thumbnail Editor (Canvas)</div>
-      <div class="field"><label class="label">Main Headline Text</label><input id="thumbText" class="input" placeholder="BOLD THUMBNAIL TEXT" value="TOP 5 AI TOOLS" oninput="drawThumb()"></div>
+      <div class="section-title">AI Thumbnail Studio (Long & Shorts Alag)</div>
       <div class="grid-2">
-        <div class="field" style="margin:0"><label class="label">Subtext / Badge</label><input id="thumbSub" class="input" placeholder="e.g. FREE 2026" value="100% FREE" oninput="drawThumb()"></div>
-        <div class="field" style="margin:0"><label class="label">Text Size (<span id="thumbSizeVal">48</span>px)</label><input id="thumbSize" type="range" min="28" max="76" value="48" style="width:100%;margin-top:8px" oninput="document.getElementById('thumbSizeVal').textContent=this.value;drawThumb()"></div>
+        <div id="aiModeLong" class="sel-card active" onclick="setAiThumbMode('LONG')">🎬 Long (16:9)</div>
+        <div id="aiModeShort" class="sel-card" onclick="setAiThumbMode('SHORT')">⚡ Shorts (9:16)</div>
+      </div>
+
+      <div class="field">
+        <label class="label">AI Thumbnail Prompt (kya dikhana hai thumbnail mein)</label>
+        <input id="aiThumbPrompt" class="input" placeholder="e.g. Shocked boy holding phone, glowing neon AI robots">
+      </div>
+      <button class="btn btn-purple btn-full" style="margin-bottom:10px" onclick="generateAiThumbnail()">🤖 Generate AI Thumbnail</button>
+
+      <div class="field"><label class="label">Main Headline Text</label><input id="thumbText" class="input" value="TOP 5 AI TOOLS" oninput="drawThumb()"></div>
+      <div class="grid-2">
+        <div class="field" style="margin:0"><label class="label">Badge / Subtext</label><input id="thumbSub" class="input" value="100% FREE" oninput="drawThumb()"></div>
+        <div class="field" style="margin:0"><label class="label">Size (<span id="thumbSizeVal">48</span>px)</label><input id="thumbSize" type="range" min="24" max="76" value="48" style="width:100%;margin-top:8px" oninput="document.getElementById('thumbSizeVal').textContent=this.value;drawThumb()"></div>
       </div>
       <div class="field">
-        <label class="label">Background Theme / Custom Photo</label>
+        <label class="label">Theme / Custom Bg Photo</label>
         <div class="color-row" style="justify-content:space-between">
           <div class="color-row">
             <div class="color-dot" style="background:linear-gradient(135deg,#0f172a,#581c87)" onclick="setThumbTheme('#0f172a','#581c87')"></div>
@@ -395,7 +479,7 @@
         <button class="btn btn-amber" onclick="attachCanvasToUploader()">Use in Uploader ✓</button>
         <button class="btn btn-ghost" onclick="downloadThumb()">Download PNG</button>
       </div>
-      <canvas id="thumbCanvas" width="640" height="360"></canvas>
+      <canvas id="aiCanvas" width="640" height="360"></canvas>
     </div>
   </section>
 
@@ -470,6 +554,17 @@
   </nav>
 </div>
 
+<!-- LIVE YOUTUBE PREVIEW MODAL -->
+<div id="previewModal" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="previewModalTitle">YouTube Live Preview</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('previewModal')">✕</button>
+    </div>
+    <div id="previewModalBody"></div>
+  </div>
+</div>
+
 <!-- CUSTOM DARK DATE & TIME PICKER MODAL -->
 <div id="dtPickerModal" class="modal-bg">
   <div class="modal">
@@ -529,7 +624,7 @@
   </div>
 </div>
 
-<!-- CHANNEL MODAL (WITH CUSTOM DARK NETWORK TOGGLE) -->
+<!-- CHANNEL MODAL -->
 <div id="channelModal" class="modal-bg">
   <div class="modal">
     <div class="modal-head"><div id="chModalTitle" class="modal-title">Channel Setup</div><button class="btn btn-ghost btn-sm" onclick="closeModal('channelModal')">✕</button></div>
@@ -538,14 +633,12 @@
     <div class="field"><label class="label">Channel Name</label><input id="cmName" class="input"></div>
     <div class="field"><label class="label">Handle</label><input id="cmHandle" class="input" placeholder="@mychannel"></div>
     <div class="field"><label class="label">Subscribers</label><input id="cmSubs" class="input" placeholder="12.4K"></div>
-
     <label class="label">Network Mode</label>
     <div class="grid-3">
       <div id="cmNetMobile" class="sel-card net-active" onclick="selectCmNet('MOBILE')">📶 Mobile</div>
       <div id="cmNetWifi" class="sel-card" onclick="selectCmNet('WIFI')">📡 Wi-Fi</div>
       <div id="cmNetProxy" class="sel-card" onclick="selectCmNet('PROXY')">🛡️ Proxy</div>
     </div>
-
     <div id="cmProxyWrap" class="field" style="display:none"><label class="label">Assigned Proxy</label><select id="cmProxy" class="select"></select></div>
     <div class="field"><label class="label">Client ID</label><input id="cmClientId" class="input" placeholder="xxxx.apps.googleusercontent.com"></div>
     <div class="field"><label class="label">Client Secret</label><input id="cmSecret" type="password" class="input" placeholder="GOCSPX-..."></div>
@@ -555,7 +648,7 @@
 </div>
 
 <script>
-const KEY = 'yt_auto_scheduler_pro_v4';
+const KEY = 'yt_auto_scheduler_pro_v5';
 const defaultTime = (m) => {
   const d = new Date(Date.now() + m * 60000);
   const p = n => String(n).padStart(2, '0');
@@ -563,7 +656,7 @@ const defaultTime = (m) => {
 };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const DEFAULT_DATA = {
-  termuxRunning: false, selectedEngine: 'CLOUD', selectedNetwork: 'MOBILE', filter: 'ALL', sheetView: 'QUEUE',
+  termuxRunning: false, selectedEngine: 'CLOUD', selectedNetwork: 'MOBILE', uploadFormat: 'LONG', aiThumbMode: 'LONG', filter: 'ALL', sheetView: 'QUEUE',
   settings: { gasUrl: '', sheetUrl: '', driveUrl: '', termuxUrl: '', geminiKey: '' },
   proxies: [{ id: 'px1', label: 'India 4G Proxy', host: '103.21.44.12', port: '8080', user: 'user01', pass: 'pass123', active: true }],
   channels: [
@@ -572,16 +665,15 @@ const DEFAULT_DATA = {
     { id: 'ch3', name: 'Fact & Story Hindi', handle: '@factstoryhindi', subs: '4.5K', net: 'MOBILE', proxyId: '', clientId: '5678-fact.apps.googleusercontent.com', secret: 'GOCSPX-demo3', token: '' }
   ],
   videos: [
-    { id: 'v1', channelId: 'ch1', title: 'Top 5 Free AI Video Apps 2026', desc: 'Mobile editing guide', tags: 'ai,hindi,tech', unlistedTime: defaultTime(60), publicTime: defaultTime(90), engine: 'TERMUX', network: 'PROXY', proxyId: 'px1', status: 'PENDING', thumbData: '' },
-    { id: 'v2', channelId: 'ch2', title: 'Amazing Space Fact #42', desc: 'Daily short video', tags: 'shorts,space', unlistedTime: defaultTime(-30), publicTime: defaultTime(30), engine: 'CLOUD', network: 'WIFI', proxyId: '', status: 'UNLISTED_DONE', thumbData: '' },
-    { id: 'v3', channelId: 'ch3', title: 'Mystery of Bermuda Triangle', desc: 'Full story video', tags: 'facts,hindi', unlistedTime: defaultTime(-180), publicTime: defaultTime(-120), engine: 'CLOUD', network: 'MOBILE', proxyId: '', status: 'PUBLISHED', thumbData: '' },
-    { id: 'v4', channelId: 'ch1', title: 'Proxy Test Upload Short', desc: 'Retry demo item', tags: 'test', unlistedTime: defaultTime(-10), publicTime: defaultTime(20), engine: 'TERMUX', network: 'PROXY', proxyId: 'px1', status: 'ERROR', thumbData: '' }
+    { id: 'v1', channelId: 'ch1', format: 'LONG', title: 'Top 5 Free AI Video Apps 2026', desc: 'Mobile editing guide', tags: 'ai,hindi,tech', unlistedTime: defaultTime(60), publicTime: defaultTime(90), engine: 'TERMUX', network: 'PROXY', proxyId: 'px1', status: 'PENDING', thumbData: '', frameSec: '' },
+    { id: 'v2', channelId: 'ch2', format: 'SHORT', title: 'Amazing Space Fact #42', desc: 'Daily short video', tags: 'shorts,space', unlistedTime: defaultTime(-30), publicTime: defaultTime(30), engine: 'CLOUD', network: 'WIFI', proxyId: '', status: 'UNLISTED_DONE', thumbData: '', frameSec: '00:03' }
   ],
-  logs: ['[System] Ready. 3 demo channels & 4 videos loaded.']
+  logs: ['[System] Ready. Long/Shorts dual uploader loaded.']
 };
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || clone(DEFAULT_DATA);
 let currentVideoFile = null;
 let currentThumbData = '';
+let lockedFrameSec = '';
 let dtTargetId = '';
 let thumbColors = ['#0f172a', '#581c87'];
 let thumbBgImg = null;
@@ -603,16 +695,67 @@ function retryVideo(id) { const v = db.videos.find(x => x.id === id); if (v) { v
 function renderLogs() { document.getElementById('termLog').innerHTML = db.logs.map(l => `<div>${l}</div>`).join(''); }
 function getChName(id) { return db.channels.find(c => c.id === id)?.name || 'Channel'; }
 function fmtTime(val) { if (!val) return '-'; const d = new Date(val); if (isNaN(d)) return '-'; return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · ' + d.toLocaleDateString([], { day: 'numeric', month: 'short' }); }
+function fmtSec(sec) { const s = Math.max(0, Math.floor(sec || 0)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
-/* VIDEO & THUMBNAIL UPLOAD HANDLERS */
+/* LONG VS SHORTS UPLOAD FORMAT */
+function selectUploadFormat(fmt) {
+  db.uploadFormat = fmt;
+  document.getElementById('fmtLong').className = 'sel-card' + (fmt === 'LONG' ? ' active' : '');
+  document.getElementById('fmtShort').className = 'sel-card' + (fmt === 'SHORT' ? ' short-active' : '');
+  document.getElementById('longThumbSection').style.display = fmt === 'LONG' ? 'block' : 'none';
+  document.getElementById('shortThumbSection').style.display = fmt === 'SHORT' ? 'block' : 'none';
+  document.getElementById('upVideoSub').textContent = fmt === 'SHORT' ? '9:16 Vertical Short (≤ 60s–180s)' : '16:9 Long Video (.mp4 / .mov / .mkv)';
+  save();
+}
+
+function goToAiThumb(fmt) {
+  setAiThumbMode(fmt);
+  switchTab('ai');
+}
+
+/* VIDEO & THUMBNAIL / FRAME HANDLERS */
 function handleVideoSelect(e) {
   const f = e.target.files[0]; if (!f) return;
   currentVideoFile = f;
-  document.getElementById('videoPreviewEl').src = URL.createObjectURL(f);
+  const v = document.getElementById('videoPreviewEl');
+  v.src = URL.createObjectURL(f);
   document.getElementById('videoFileName').textContent = `${f.name} (${(f.size / (1024*1024)).toFixed(1)} MB)`;
   document.getElementById('videoPreviewBox').style.display = 'block';
   if (!document.getElementById('upFile').value) document.getElementById('upFile').value = f.name;
   toast('Video selected!');
+}
+function onVideoLoaded() {
+  const v = document.getElementById('videoPreviewEl');
+  const dur = isFinite(v.duration) ? v.duration : 60;
+  const sl = document.getElementById('frameSlider');
+  sl.max = dur.toFixed(1);
+  sl.value = 0;
+  document.getElementById('frameMaxLabel').textContent = fmtSec(dur);
+  document.getElementById('frameTimeBadge').textContent = '00:00';
+}
+function seekVideoFrame(sec) {
+  const v = document.getElementById('videoPreviewEl');
+  document.getElementById('frameTimeBadge').textContent = fmtSec(sec);
+  if (v.src && isFinite(v.duration)) {
+    try { v.currentTime = parseFloat(sec); } catch(err) {}
+  }
+}
+function captureExactFrame() {
+  const v = document.getElementById('videoPreviewEl');
+  const sec = parseFloat(document.getElementById('frameSlider').value || 0);
+  lockedFrameSec = fmtSec(sec);
+  if (v.src && v.videoWidth > 0) {
+    const c = document.createElement('canvas');
+    c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    currentThumbData = c.toDataURL('image/jpeg', 0.88);
+    document.getElementById('thumbPreviewEl').src = currentThumbData;
+    document.getElementById('thumbFileName').textContent = `Exact Frame Locked @ ${lockedFrameSec}`;
+    document.getElementById('thumbPreviewBox').style.display = 'block';
+    toast(`Shorts frame locked at ${lockedFrameSec}!`);
+  } else {
+    toast('Pehle video select karo phir frame lock karo');
+  }
 }
 function clearVideoFile(e) {
   e.stopPropagation();
@@ -626,7 +769,7 @@ function handleThumbSelect(e) {
   r.onload = (ev) => {
     currentThumbData = ev.target.result;
     document.getElementById('thumbPreviewEl').src = currentThumbData;
-    document.getElementById('thumbFileName').textContent = f.name;
+    document.getElementById('thumbFileName').textContent = db.uploadFormat === 'SHORT' ? `Ref Short Thumb: ${f.name}` : f.name;
     document.getElementById('thumbPreviewBox').style.display = 'block';
     toast('Thumbnail attached!');
   };
@@ -634,9 +777,46 @@ function handleThumbSelect(e) {
 }
 function clearThumbFile(e) {
   e.stopPropagation();
-  currentThumbData = '';
+  currentThumbData = ''; lockedFrameSec = '';
   document.getElementById('upThumbInput').value = '';
   document.getElementById('thumbPreviewBox').style.display = 'none';
+}
+
+/* LIVE YOUTUBE PREVIEW MODAL */
+function openLivePreview() {
+  const fmt = db.uploadFormat || 'LONG';
+  const title = document.getElementById('upTitle').value.trim() || 'Your Awesome Video Title Here';
+  const chId = document.getElementById('upChannel').value;
+  const ch = db.channels.find(c => c.id === chId) || { name: 'Your Channel', handle: '@channel' };
+  const thumb = currentThumbData || document.getElementById('aiCanvas').toDataURL('image/png');
+  document.getElementById('previewModalTitle').textContent = fmt === 'SHORT' ? 'YouTube Shorts Preview (9:16)' : 'YouTube Feed Preview (16:9)';
+  if (fmt === 'SHORT') {
+    document.getElementById('previewModalBody').innerHTML = `
+      <div class="yt-short-preview">
+        <img src="${thumb}" alt="Short Preview">
+        <div class="yt-short-actions">
+          <div>👍<br>12K</div><div>💬<br>410</div><div>↗<br>Share</div>
+        </div>
+        <div class="yt-short-overlay">
+          <div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:4px">${ch.handle} <span style="background:#fff;color:#000;padding:2px 8px;border-radius:99px;font-size:10px;margin-left:4px">Subscribe</span></div>
+          <div style="font-size:12.5px;color:#fff;line-height:1.3">${title}</div>
+          ${lockedFrameSec ? `<div style="font-size:10px;color:#d8b4fe;margin-top:4px">📸 Frame @ ${lockedFrameSec}</div>` : ''}
+        </div>
+      </div>`;
+  } else {
+    document.getElementById('previewModalBody').innerHTML = `
+      <div class="yt-feed-preview">
+        <img class="yt-feed-thumb" src="${thumb}" alt="Long Preview">
+        <div class="yt-feed-body">
+          <div class="yt-avatar">${(ch.name||'Y')[0].toUpperCase()}</div>
+          <div>
+            <div class="yt-feed-title">${title}</div>
+            <div class="yt-feed-meta">${ch.name} · Scheduled · ${fmtTime(document.getElementById('upPublicTime').value)}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+  document.getElementById('previewModal').classList.add('open');
 }
 
 /* CUSTOM DARK DATE & TIME PICKER */
@@ -717,7 +897,8 @@ function renderHome() {
   const bm = { PENDING: ['b-amber','PENDING'], UNLISTED_DONE: ['b-purple','UNLISTED'], PUBLISHED: ['b-green','PUBLISHED'], ERROR: ['b-red','ERROR'] };
   document.getElementById('videoList').innerHTML = list.length ? list.map(v => {
     const [cls, txt] = bm[v.status] || ['b-blue', v.status];
-    return `<div class="v-card"><div class="v-head"><div style="display:flex;gap:8px;align-items:center;min-width:0">${v.thumbData?`<img class="v-thumb-mini" src="${v.thumbData}" alt="">`:''}<div class="v-title">${v.title}</div></div><span class="badge ${cls}">${txt}</span></div><div class="v-meta"><span class="badge b-blue">${getChName(v.channelId)}</span><span class="badge b-purple">${v.engine==='CLOUD'?'☁ Cloud':'📱 Termux'}</span><span class="badge b-green">${v.network}</span></div><div class="v-times"><span>Unlisted: <b>${fmtTime(v.unlistedTime)}</b></span><span>Public: <b>${fmtTime(v.publicTime)}</b></span></div><div class="v-actions">${v.status==='ERROR'?`<button class="btn btn-amber btn-sm" onclick="retryVideo('${v.id}')">↻ Retry</button>`:''}<button class="btn btn-ghost btn-sm" onclick="openEditVideo('${v.id}')">✎ Edit</button></div></div>`;
+    const isShort = v.format === 'SHORT';
+    return `<div class="v-card"><div class="v-head"><div style="display:flex;gap:8px;align-items:center;min-width:0">${v.thumbData?`<img class="v-thumb-mini ${isShort?'short':''}" src="${v.thumbData}" alt="">`:''}<div class="v-title">${v.title}</div></div><span class="badge ${cls}">${txt}</span></div><div class="v-meta"><span class="badge ${isShort?'b-purple':'b-blue'}">${isShort?'⚡ Short':'🎬 Long'}</span><span class="badge b-blue">${getChName(v.channelId)}</span><span class="badge b-green">${v.network}</span>${v.frameSec?`<span class="badge b-purple">Frame ${v.frameSec}</span>`:''}</div><div class="v-times"><span>Unlisted: <b>${fmtTime(v.unlistedTime)}</b></span><span>Public: <b>${fmtTime(v.publicTime)}</b></span></div><div class="v-actions">${v.status==='ERROR'?`<button class="btn btn-amber btn-sm" onclick="retryVideo('${v.id}')">↻ Retry</button>`:''}<button class="btn btn-ghost btn-sm" onclick="openEditVideo('${v.id}')">✎ Edit</button></div></div>`;
   }).join('') : `<div class="card" style="text-align:center;color:var(--muted);font-size:12px">No videos in this filter.</div>`;
   renderLogs();
 }
@@ -731,6 +912,7 @@ function scheduleVideo() {
   db.videos.unshift({
     id: 'v' + Date.now(),
     channelId: document.getElementById('upChannel').value,
+    format: db.uploadFormat || 'LONG',
     title,
     desc: document.getElementById('upDesc').value,
     tags: document.getElementById('upTags').value,
@@ -741,9 +923,10 @@ function scheduleVideo() {
     network: db.selectedNetwork,
     proxyId: db.selectedNetwork === 'PROXY' ? document.getElementById('upProxySelect').value : '',
     status: 'PENDING',
-    thumbData: currentThumbData
+    thumbData: currentThumbData,
+    frameSec: db.uploadFormat === 'SHORT' ? lockedFrameSec : ''
   });
-  log(`Scheduled "${title}"`);
+  log(`Scheduled [${db.uploadFormat}] "${title}"`);
   document.getElementById('upTitle').value = '';
   toast('Video Scheduled!');
   switchTab('home');
@@ -775,21 +958,46 @@ function saveVideoEdit() {
   save(); closeModal('editVideoModal'); toast('Video Updated'); renderAll();
 }
 
-/* AI & THUMBNAIL EDITOR */
+/* AI & SEPARATE LONG/SHORTS THUMBNAIL STUDIO */
 function saveAiKeys() { db.settings.geminiKey = document.getElementById('aiGeminiKey').value.trim(); save(); toast('AI Key Saved'); }
 function generateAiCopy() {
   const topic = document.getElementById('aiTopic').value.trim() || 'Best Mobile AI Tools 2026';
   const lang = document.getElementById('aiLang').value;
-  document.getElementById('aiOutTitle').value = `${topic} | Full Guide (${lang})`;
+  const fmt = document.getElementById('aiFmt').value;
+  document.getElementById('aiOutTitle').value = fmt === 'SHORT' ? `${topic} #shorts (${lang})` : `${topic} | Full Guide (${lang})`;
   document.getElementById('aiOutDesc').value = `Is video mein ${topic} ke baare mein step-by-step bataya hai.`;
-  document.getElementById('aiOutTags').value = `${topic.toLowerCase().replace(/\s+/g,',')},2026,hindi,tech`;
+  document.getElementById('aiOutTags').value = `${topic.toLowerCase().replace(/\s+/g,',')},${fmt==='SHORT'?'shorts,':''}2026,hindi,tech`;
   toast('AI Copy Generated');
 }
 function sendAiToUploader() {
+  selectUploadFormat(document.getElementById('aiFmt').value || 'LONG');
   document.getElementById('upTitle').value = document.getElementById('aiOutTitle').value;
   document.getElementById('upDesc').value = document.getElementById('aiOutDesc').value;
   document.getElementById('upTags').value = document.getElementById('aiOutTags').value;
   toast('Sent to Uploader'); switchTab('upload');
+}
+
+function setAiThumbMode(mode) {
+  db.aiThumbMode = mode;
+  document.getElementById('aiFmt').value = mode;
+  document.getElementById('aiModeLong').className = 'sel-card' + (mode === 'LONG' ? ' active' : '');
+  document.getElementById('aiModeShort').className = 'sel-card' + (mode === 'SHORT' ? ' short-active' : '');
+  const c = document.getElementById('aiCanvas');
+  if (mode === 'SHORT') {
+    c.width = 360; c.height = 640; c.classList.add('short-canvas');
+  } else {
+    c.width = 640; c.height = 360; c.classList.remove('short-canvas');
+  }
+  drawThumb();
+}
+function generateAiThumbnail() {
+  const prompt = document.getElementById('aiThumbPrompt').value.trim();
+  const palettes = [['#0f172a','#7c3aed'], ['#1e1b4b','#db2777'], ['#042f2e','#0d9488'], ['#2e1065','#ea580c']];
+  thumbColors = palettes[Math.floor(Math.random() * palettes.length)];
+  thumbBgImg = null;
+  if (prompt) document.getElementById('thumbText').value = prompt.split(',')[0].slice(0, 26).toUpperCase();
+  drawThumb();
+  toast(db.aiThumbMode === 'SHORT' ? 'AI Shorts Thumbnail Ready!' : 'AI Long Thumbnail Ready!');
 }
 function setThumbTheme(c1, c2) { thumbColors = [c1, c2]; thumbBgImg = null; drawThumb(); }
 function loadThumbBg(e) {
@@ -803,7 +1011,7 @@ function loadThumbBg(e) {
   r.readAsDataURL(f);
 }
 function drawThumb() {
-  const c = document.getElementById('thumbCanvas'), ctx = c.getContext('2d');
+  const c = document.getElementById('aiCanvas'), ctx = c.getContext('2d');
   if (thumbBgImg) {
     ctx.drawImage(thumbBgImg, 0, 0, c.width, c.height);
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
@@ -812,33 +1020,44 @@ function drawThumb() {
     const g = ctx.createLinearGradient(0, 0, c.width, c.height);
     g.addColorStop(0, thumbColors[0]); g.addColorStop(1, thumbColors[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+    // Glow accent
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.arc(c.width*0.8, c.height*0.2, c.width*0.28, 0, Math.PI*2); ctx.fill();
   }
   const sz = parseInt(document.getElementById('thumbSize').value || 48, 10);
   const txt = (document.getElementById('thumbText').value || 'TOP 5 AI').toUpperCase();
   const sub = (document.getElementById('thumbSub').value || '').toUpperCase();
   ctx.textAlign = 'center';
-  ctx.font = `900 ${sz}px sans-serif`;
-  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
-  ctx.strokeText(txt, c.width/2, c.height/2 + 8);
+  const fontSz = db.aiThumbMode === 'SHORT' ? Math.max(26, sz * 0.72) : sz;
+  ctx.font = `900 ${fontSz}px sans-serif`;
+  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+  ctx.strokeText(txt, c.width/2, c.height/2 + 8, c.width - 36);
   ctx.fillStyle = '#fbbf24';
-  ctx.fillText(txt, c.width/2, c.height/2 + 8);
+  ctx.fillText(txt, c.width/2, c.height/2 + 8, c.width - 36);
   if (sub) {
+    const bw = 170, bh = 34;
     ctx.fillStyle = '#ef4444';
-    ctx.fillRect(c.width/2 - 90, c.height/2 + 34, 180, 34);
+    ctx.fillRect(c.width/2 - bw/2, c.height/2 + 34, bw, bh);
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 18px sans-serif';
+    ctx.font = 'bold 16px sans-serif';
     ctx.fillText(sub, c.width/2, c.height/2 + 57);
   }
 }
 function attachCanvasToUploader() {
-  currentThumbData = document.getElementById('thumbCanvas').toDataURL('image/png');
+  selectUploadFormat(db.aiThumbMode);
+  currentThumbData = document.getElementById('aiCanvas').toDataURL('image/png');
   document.getElementById('thumbPreviewEl').src = currentThumbData;
-  document.getElementById('thumbFileName').textContent = 'ai_thumbnail.png';
+  document.getElementById('thumbFileName').textContent = db.aiThumbMode === 'SHORT' ? 'ai_short_ref_thumb.png' : 'ai_long_thumb.png';
   document.getElementById('thumbPreviewBox').style.display = 'block';
   toast('Thumbnail attached to Uploader!');
   switchTab('upload');
 }
-function downloadThumb() { const a = document.createElement('a'); a.download = 'thumbnail.png'; a.href = document.getElementById('thumbCanvas').toDataURL(); a.click(); }
+function downloadThumb() {
+  const a = document.createElement('a');
+  a.download = db.aiThumbMode === 'SHORT' ? 'yt_short_thumb.png' : 'yt_long_thumb.png';
+  a.href = document.getElementById('aiCanvas').toDataURL();
+  a.click();
+}
 
 /* SHEET */
 function setSheetView(v) { db.sheetView = v; renderSheet(); }
@@ -846,12 +1065,12 @@ function renderSheet() {
   document.getElementById('shBtnQueue').className = db.sheetView === 'QUEUE' ? 'btn btn-green btn-sm' : 'btn btn-ghost btn-sm';
   document.getElementById('shBtnApi').className = db.sheetView === 'API' ? 'btn btn-green btn-sm' : 'btn btn-ghost btn-sm';
   document.getElementById('sheetContent').innerHTML = db.sheetView === 'QUEUE'
-    ? `<table><thead><tr><th>Title</th><th>Channel</th><th>Unlisted</th><th>Public</th><th>Engine</th><th>Net</th><th>Status</th></tr></thead><tbody>${db.videos.map(v => `<tr><td>${v.title}</td><td>${getChName(v.channelId)}</td><td>${fmtTime(v.unlistedTime)}</td><td>${fmtTime(v.publicTime)}</td><td>${v.engine}</td><td>${v.network}</td><td>${v.status}</td></tr>`).join('')}</tbody></table>`
+    ? `<table><thead><tr><th>Title</th><th>Type</th><th>Channel</th><th>Unlisted</th><th>Public</th><th>Frame</th><th>Status</th></tr></thead><tbody>${db.videos.map(v => `<tr><td>${v.title}</td><td>${v.format||'LONG'}</td><td>${getChName(v.channelId)}</td><td>${fmtTime(v.unlistedTime)}</td><td>${fmtTime(v.publicTime)}</td><td>${v.frameSec||'—'}</td><td>${v.status}</td></tr>`).join('')}</tbody></table>`
     : `<table><thead><tr><th>Channel</th><th>Network</th><th>Client ID</th><th>Secret</th><th>Token</th><th>Action</th></tr></thead><tbody>${db.channels.map(c => `<tr><td>${c.name}</td><td>${c.net}</td><td>${c.clientId ? c.clientId.slice(0,10)+'…' : '—'}</td><td>${c.secret ? '••••••' : '—'}</td><td>${c.token ? '••••••' : '—'}</td><td><button class="btn btn-ghost btn-sm" onclick="openEditChannel('${c.id}')">Edit</button></td></tr>`).join('')}</tbody></table>`;
 }
 function syncSheet() { if (!db.settings.gasUrl) return toast('Add Apps Script URL in Settings first'); log('Syncing to Google Sheet...'); toast('Synced!'); }
 
-/* CHANNELS & DARK NETWORK PICKER */
+/* CHANNELS & PROXIES */
 function selectCmNet(n) {
   document.getElementById('cmNet').value = n;
   ['Mobile','Wifi','Proxy'].forEach(x => document.getElementById('cmNet'+x).classList.toggle('net-active', n === x.toUpperCase()));
@@ -885,8 +1104,6 @@ function saveChannel() {
   save(); closeModal('channelModal'); toast('Channel Saved'); renderAll();
 }
 function deleteChannel(id) { db.channels = db.channels.filter(x => x.id !== id); save(); toast('Channel Removed'); renderAll(); }
-
-/* PROXIES & SETTINGS */
 function addProxy() {
   const label = document.getElementById('pxLabel').value.trim(); if (!label) return toast('Enter proxy label');
   db.proxies.push({ id: 'px' + Date.now(), label, host: document.getElementById('pxHost').value, port: document.getElementById('pxPort').value, user: document.getElementById('pxUser').value, pass: document.getElementById('pxPass').value, active: true });
@@ -917,12 +1134,13 @@ function renderAll() {
   document.getElementById('setDriveUrl').value = db.settings.driveUrl || '';
   document.getElementById('setTermuxUrl').value = db.settings.termuxUrl || '';
   document.getElementById('aiGeminiKey').value = db.settings.geminiKey || '';
+  selectUploadFormat(db.uploadFormat || 'LONG');
   renderHome(); renderSheet(); renderChannels(); renderProxies();
 }
 document.getElementById('upUnlistedTime').value = defaultTime(60);
 document.getElementById('upPublicTime').value = defaultTime(90);
 updateTimeBadges();
-drawThumb();
+setAiThumbMode('LONG');
 renderAll();
 
 let deferredPrompt;
