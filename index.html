@@ -248,7 +248,7 @@
     </div>
   </header>
 
-  <!-- 1. QUEUE / HOME -->
+  <!-- 1. QUEUE / YT STUDIO -->
   <section id="tab-queue" class="tab-pane active">
     <div class="hero-card">
       <div class="hero-radar"></div>
@@ -280,6 +280,11 @@
       </div>
     </div>
 
+    <div class="card" style="padding:10px 12px;margin-bottom:10px">
+      <label class="label" style="margin-bottom:6px">📺 YT Studio — Channel Select Karo</label>
+      <select id="queueChannelFilter" class="select" onchange="renderQueue()"></select>
+    </div>
+
     <div id="videoList"></div>
 
     <div class="terminal">
@@ -296,7 +301,7 @@
   <!-- 2. COMPOSER / UPLOAD -->
   <section id="tab-upload" class="tab-pane">
     <div class="page-h1">Composer</div>
-    <div class="page-sub">Schedule Long (16:9) or Shorts (9:16) with dual Unlisted → Public timing.</div>
+    <div class="page-sub">Schedule Long (16:9) or Shorts (9:16) with per-channel YT Studio settings & Termux 5s Cut.</div>
 
     <div class="card">
       <div class="sec-head">
@@ -348,6 +353,100 @@
       <div class="field"><label class="label">Title</label><input id="upTitle" class="input" placeholder="Top 5 AI Tools 2027"></div>
       <div class="field"><label class="label">Description</label><textarea id="upDesc" class="textarea" placeholder="Write description..."></textarea></div>
       <div class="field"><label class="label">Tags</label><input id="upTags" class="input" placeholder="shorts, viral, hindi"></div>
+
+      <!-- 5s Cut from Video (Optional) -->
+      <div class="card card-accent" style="margin-bottom:11px;padding:12px">
+        <div class="sec-head" style="margin-bottom:6px;cursor:pointer" onclick="const b=document.getElementById('cutBox');b.style.display=b.style.display==='none'?'block':'none';">
+          <div class="sec-title">✂️ 5s Cut from Video (Optional)</div>
+          <span class="badge b-amber">Termux</span>
+        </div>
+        <div id="cutBox" style="display:none">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Original video link se 5 sec ka clip kaat kar apni video (max 55 sec) ke sath jodkar 1 min ka Short banayega.</div>
+          <div class="field"><label class="label">Source Video URL</label><input id="upCutUrl" class="input" placeholder="https://youtube.com/shorts/..."></div>
+          <div class="grid-2" style="margin-bottom:0">
+            <div class="field" style="margin:0"><label class="label">Start Time (sec)</label><input id="upCutStart" type="number" class="input" value="0" min="0"></div>
+            <div class="field" style="margin:0"><label class="label">Clip Length (sec)</label><input id="upCutDur" type="number" class="input" value="5" min="1" max="15"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-Channel YT Studio Settings -->
+      <div class="card card-accent" style="margin-bottom:11px;padding:12px">
+        <div class="sec-head" style="margin-bottom:6px;cursor:pointer" onclick="const b=document.getElementById('ytStudioBox');b.style.display=b.style.display==='none'?'block':'none';">
+          <div class="sec-title">⚙️ YT Studio Settings (Per Channel)</div>
+          <span class="badge b-red">Tap to Open</span>
+        </div>
+        <div id="ytStudioBox" style="display:none">
+          <div class="field">
+            <label class="label">Select Audience (Made for kids?)</label>
+            <select id="upMadeForKids" class="select">
+              <option value="false" selected>No, it's not made for kids</option>
+              <option value="true">Yes, it's made for kids</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin:0">
+              <label class="label">Category</label>
+              <select id="upCategory" class="select">
+                <option value="22" selected>People & Blogs</option>
+                <option value="24">Entertainment</option>
+                <option value="28">Science & Tech</option>
+                <option value="27">Education</option>
+                <option value="20">Gaming</option>
+                <option value="10">Music</option>
+                <option value="23">Comedy</option>
+                <option value="1">Film & Animation</option>
+                <option value="26">Howto & Style</option>
+                <option value="17">Sports</option>
+                <option value="25">News & Politics</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label class="label">License</label>
+              <select id="upLicense" class="select">
+                <option value="youtube" selected>Standard YouTube</option>
+                <option value="creativeCommon">Creative Commons</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin:0">
+              <label class="label">AI / Altered Content</label>
+              <select id="upSynthetic" class="select">
+                <option value="false" selected>No (Real)</option>
+                <option value="true">Yes (AI Used)</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label class="label">Paid Promotion</label>
+              <select id="upPaidPromo" class="select">
+                <option value="false" selected>No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin:0">
+              <label class="label">Allow Embedding</label>
+              <select id="upEmbeddable" class="select">
+                <option value="true" selected>Allowed</option>
+                <option value="false">Disabled</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label class="label">Likes Visible</label>
+              <select id="upPublicStats" class="select">
+                <option value="true" selected>Show Likes</option>
+                <option value="false">Hide Likes</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label class="label">Location (Optional)</label><input id="upLocation" class="input" placeholder="Mathura, India"></div>
+          <div class="field"><label class="label">Playlist ID (Optional)</label><input id="upPlaylistId" class="input" placeholder="PLxxxxxxxxxxxxxx"></div>
+          <button class="btn btn-ghost btn-full btn-sm" onclick="saveCurrentChannelYtDefaults()">💾 Save as Channel Default</button>
+        </div>
+      </div>
+
       <div class="field">
         <label class="label">Drive Link / File</label>
         <input id="upFile" class="input" placeholder="https://drive.google.com/...">
@@ -623,10 +722,10 @@
   </div>
 </div>
 
-<!-- EDIT VIDEO MODAL -->
+<!-- EDIT VIDEO MODAL (Full YT Studio) -->
 <div id="editVideoModal" class="modal-bg">
   <div class="modal">
-    <div class="modal-head"><div class="modal-title">Edit Scheduled Video</div><button class="btn btn-ghost btn-sm" onclick="closeModal('editVideoModal')">✕</button></div>
+    <div class="modal-head"><div class="modal-title">Edit Video (YT Studio)</div><button class="btn btn-ghost btn-sm" onclick="closeModal('editVideoModal')">✕</button></div>
     <input type="hidden" id="evId">
     <div class="field"><label class="label">Title</label><input id="evTitle" class="input"></div>
     <div class="field"><label class="label">Description</label><textarea id="evDesc" class="textarea"></textarea></div>
@@ -638,6 +737,80 @@
     <div class="grid-2">
       <select id="evEngine" class="select"><option value="CLOUD">Cloud (Drive)</option><option value="TERMUX">Termux (Proxy)</option></select>
       <select id="evNetwork" class="select"><option value="MOBILE">Mobile Data</option><option value="WIFI">Wi-Fi</option><option value="PROXY">Proxy</option></select>
+    </div>
+    <div class="grid-2">
+      <div class="field" style="margin:0">
+        <label class="label">Audience (Kids?)</label>
+        <select id="evMadeForKids" class="select">
+          <option value="false">No, not made for kids</option>
+          <option value="true">Yes, made for kids</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label class="label">Category</label>
+        <select id="evCategory" class="select">
+          <option value="22">People & Blogs</option>
+          <option value="24">Entertainment</option>
+          <option value="28">Science & Tech</option>
+          <option value="27">Education</option>
+          <option value="20">Gaming</option>
+          <option value="10">Music</option>
+          <option value="23">Comedy</option>
+          <option value="1">Film & Animation</option>
+          <option value="26">Howto & Style</option>
+          <option value="17">Sports</option>
+          <option value="25">News & Politics</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field" style="margin:0">
+        <label class="label">License</label>
+        <select id="evLicense" class="select">
+          <option value="youtube">Standard YouTube</option>
+          <option value="creativeCommon">Creative Commons</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label class="label">AI / Altered Content</label>
+        <select id="evSynthetic" class="select">
+          <option value="false">No (Real)</option>
+          <option value="true">Yes (AI Used)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field" style="margin:0">
+        <label class="label">Paid Promotion</label>
+        <select id="evPaidPromo" class="select">
+          <option value="false">No</option>
+          <option value="true">Yes</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label class="label">Allow Embedding</label>
+        <select id="evEmbeddable" class="select">
+          <option value="true">Allowed</option>
+          <option value="false">Disabled</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field" style="margin:0">
+        <label class="label">Likes Visible</label>
+        <select id="evPublicStats" class="select">
+          <option value="true">Show Likes</option>
+          <option value="false">Hide Likes</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label class="label">Location</label>
+        <input id="evLocation" class="input" placeholder="Mathura, India">
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Playlist ID</label>
+      <input id="evPlaylistId" class="input" placeholder="PLxxxxxx">
     </div>
     <button class="btn btn-red-solid btn-full" onclick="saveVideoEdit()">Save Changes</button>
   </div>
@@ -669,7 +842,7 @@
 </div>
 
 <script>
-const KEY = 'yt_studio_red_nb_v4';
+const KEY = 'yt_studio_red_nb_v5';
 const defaultTime = (m) => {
   const d = new Date(Date.now() + m * 60000);
   const p = n => String(n).padStart(2, '0');
@@ -677,14 +850,14 @@ const defaultTime = (m) => {
 };
 const DEFAULT_DATA = {
   theme: 'dark', live: true, filter: 'PENDING', uploadFormat: 'LONG', aiThumbMode: 'LONG', selectedEngine: 'CLOUD', selectedNetwork: 'MOBILE', sheetView: 'QUEUE',
-  settings: { gasUrl: '', sheetUrl: '', driveUrl: '', termuxUrl: '', geminiKey: '' },
+  settings: { gasUrl: '', sheetUrl: '', driveUrl: '', termuxUrl: 'http://127.0.0.1:5000', geminiKey: '' },
   proxies: [{ id: 'px1', label: 'India 4G Proxy', host: '103.21.44.12', port: '8080', user: 'user01', pass: 'pass123' }],
   channels: [
-    { id: 'ch1', name: 'Tech Ki Duniya', handle: '@techkiduniya', subs: '12.4K', net: 'PROXY', proxyId: 'px1', clientId: '1234-tech.apps.googleusercontent.com', secret: 'GOCSPX-demo1', token: '1//0gdemo1' },
-    { id: 'ch2', name: 'Daily Shorts Hub', handle: '@dailyshortshub', subs: '8.1K', net: 'WIFI', proxyId: '', clientId: '', secret: '', token: '' }
+    { id: 'ch1', name: 'Tech Ki Duniya', handle: '@techkiduniya', subs: '12.4K', net: 'PROXY', proxyId: 'px1', clientId: '1234-tech.apps.googleusercontent.com', secret: 'GOCSPX-demo1', token: '1//0gdemo1', ytDefaults: {} },
+    { id: 'ch2', name: 'Daily Shorts Hub', handle: '@dailyshortshub', subs: '8.1K', net: 'WIFI', proxyId: '', clientId: '', secret: '', token: '', ytDefaults: {} }
   ],
   videos: [],
-  logs: ['[System] YT Studio + Nano Banana Pro ready.']
+  logs: ['[System] YT Studio Pro + Per-Channel Settings ready.']
 };
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
 let currentVideoUrl = '', currentVideoName = '', currentVideoFile = null, currentDriveFileId = '', currentThumbData = '', lockedFrameSec = '', dtTargetId = '';
@@ -735,11 +908,14 @@ function renderLogs() { document.getElementById('termLog').innerHTML = (db.logs 
 function renderQueue() {
   document.getElementById('onAirPill').classList.toggle('live', db.live);
   document.getElementById('onAirTxt').textContent = db.live ? 'ON AIR' : 'OFF AIR';
+  const chFilter = document.getElementById('queueChannelFilter')?.value || 'ALL';
+  const scopedVideos = db.videos.filter(v => chFilter === 'ALL' || v.channelId === chFilter);
+
   const c = {
-    PENDING: db.videos.filter(v => v.status === 'PENDING').length,
-    UNLISTED_DONE: db.videos.filter(v => v.status === 'UNLISTED_DONE').length,
-    PUBLISHED: db.videos.filter(v => v.status === 'PUBLISHED').length,
-    ALL: db.videos.length
+    PENDING: scopedVideos.filter(v => v.status === 'PENDING').length,
+    UNLISTED_DONE: scopedVideos.filter(v => v.status === 'UNLISTED_DONE').length,
+    PUBLISHED: scopedVideos.filter(v => v.status === 'PUBLISHED').length,
+    ALL: scopedVideos.length
   };
   document.getElementById('kpi-pending').textContent = c.PENDING;
   document.getElementById('kpi-unlisted').textContent = c.UNLISTED_DONE;
@@ -747,7 +923,7 @@ function renderQueue() {
   document.getElementById('kpi-all').textContent = c.ALL;
   ['PENDING','UNLISTED_DONE','PUBLISHED','ALL'].forEach(k => document.getElementById('kpiBox' + k).classList.toggle('active', db.filter === k));
 
-  const next = db.videos.find(v => v.status === 'PENDING');
+  const next = scopedVideos.find(v => v.status === 'PENDING');
   if (next && next.unlistedTime) {
     const d = new Date(next.unlistedTime);
     document.getElementById('heroTimer').textContent = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
@@ -757,7 +933,7 @@ function renderQueue() {
     document.getElementById('heroDesc').textContent = 'Queue is empty — nothing will be posted';
   }
 
-  const list = db.videos.filter(v => db.filter === 'ALL' || v.status === db.filter);
+  const list = scopedVideos.filter(v => db.filter === 'ALL' || v.status === db.filter);
   const el = document.getElementById('videoList');
   if (!list.length) {
     el.innerHTML = `<div class="empty-card"><div style="font-size:34px;color:var(--accent)">▤</div><div class="empty-title">Queue is empty</div><div class="empty-sub">Tap + to add a batch of videos.<br>One goes out on your schedule.</div><button class="btn btn-red-solid" onclick="switchTab('upload')">Compose video</button></div>`;
@@ -794,10 +970,47 @@ function selectNetwork(n) {
   ['Mobile','Wifi','Proxy'].forEach(x => document.getElementById('net'+x).classList.toggle('active', n === x.toUpperCase()));
   document.getElementById('upProxyWrap').style.display = n === 'PROXY' ? 'block' : 'none';
 }
+
+function getComposerYtSettings() {
+  return {
+    madeForKids: document.getElementById('upMadeForKids').value,
+    categoryId: document.getElementById('upCategory').value,
+    license: document.getElementById('upLicense').value,
+    containsSyntheticMedia: document.getElementById('upSynthetic').value,
+    paidPromotion: document.getElementById('upPaidPromo').value,
+    embeddable: document.getElementById('upEmbeddable').value,
+    publicStatsViewable: document.getElementById('upPublicStats').value,
+    location: document.getElementById('upLocation').value.trim(),
+    playlistId: document.getElementById('upPlaylistId').value.trim()
+  };
+}
+
+function saveCurrentChannelYtDefaults() {
+  const ch = db.channels.find(c => c.id === document.getElementById('upChannel').value);
+  if (!ch) return toast('Pehle channel chuno');
+  ch.ytDefaults = getComposerYtSettings();
+  save();
+  log(`Saved YT Studio defaults for "${ch.name}"`);
+  toast(`Defaults saved for ${ch.name}! ✓`);
+}
+
 function syncChannelNetwork() {
   const ch = db.channels.find(c => c.id === document.getElementById('upChannel').value);
-  if (ch) { selectNetwork(ch.net || 'MOBILE'); if (ch.proxyId) document.getElementById('upProxySelect').value = ch.proxyId; }
+  if (!ch) return;
+  selectNetwork(ch.net || 'MOBILE');
+  if (ch.proxyId) document.getElementById('upProxySelect').value = ch.proxyId;
+  const d = ch.ytDefaults || {};
+  document.getElementById('upMadeForKids').value = d.madeForKids || 'false';
+  document.getElementById('upCategory').value = d.categoryId || '22';
+  document.getElementById('upLicense').value = d.license || 'youtube';
+  document.getElementById('upSynthetic').value = d.containsSyntheticMedia || 'false';
+  document.getElementById('upPaidPromo').value = d.paidPromotion || 'false';
+  document.getElementById('upEmbeddable').value = d.embeddable || 'true';
+  document.getElementById('upPublicStats').value = d.publicStatsViewable || 'true';
+  document.getElementById('upLocation').value = d.location || '';
+  document.getElementById('upPlaylistId').value = d.playlistId || '';
 }
+
 function goToAiThumb(fmt) { setAiThumbMode(fmt); switchTab('ai'); }
 
 function setDriveStatus(msg, color) {
@@ -814,15 +1027,13 @@ async function uploadVideoToDrive(file) {
     return null;
   }
   if (file.size > 30 * 1024 * 1024) {
-    setDriveStatus('File 30 MB se badi hai — Apps Script ke liye chhota Short chuno ya Drive mein manually upload karo.', 'var(--amber)');
+    setDriveStatus('File 30 MB se badi hai — badi video ke liye Termux Proxy chuno ya Drive mein manually upload karo.', 'var(--amber)');
     return null;
   }
-
   isUploadingDrive = true;
   setDriveStatus('⏳ Google Drive mein video upload ho rahi hai...', 'var(--amber)');
   log(`Uploading "${file.name}" to Google Drive...`);
   toast('Uploading to Google Drive...');
-
   try {
     const base64 = await new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -830,27 +1041,18 @@ async function uploadVideoToDrive(file) {
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
-
     const res = await fetch(gasUrl, {
       method: 'POST',
-      body: JSON.stringify({
-        action: 'uploadVideo',
-        fileName: file.name,
-        mimeType: file.type || 'video/mp4',
-        base64: base64
-      })
+      body: JSON.stringify({ action: 'uploadVideo', fileName: file.name, mimeType: file.type || 'video/mp4', base64 })
     });
-
     const data = await res.json();
     isUploadingDrive = false;
-
     if (!data.ok) {
       setDriveStatus('Upload failed: ' + (data.error || 'Unknown error'), 'var(--accent)');
       log('Drive upload failed: ' + (data.error || 'Unknown error'));
       toast('Drive upload failed');
       return null;
     }
-
     currentDriveFileId = data.fileId || '';
     document.getElementById('upFile').value = data.url || '';
     setDriveStatus('✓ Drive upload complete! URL box mein aa gaya hai.', 'var(--green)');
@@ -912,10 +1114,7 @@ function captureExactFrame() {
 }
 function clearVideoFile(e) {
   e.stopPropagation();
-  currentVideoUrl = '';
-  currentVideoName = '';
-  currentVideoFile = null;
-  currentDriveFileId = '';
+  currentVideoUrl = ''; currentVideoName = ''; currentVideoFile = null; currentDriveFileId = '';
   document.getElementById('videoPreviewBox').style.display = 'none';
   document.getElementById('upFile').value = '';
   setDriveStatus('', 'var(--muted)');
@@ -942,13 +1141,18 @@ async function scheduleVideo() {
   const driveUrl = document.getElementById('upFile').value.trim() || currentVideoName;
   const unlistedTime = document.getElementById('upUnlistedTime').value;
   const publicTime = document.getElementById('upPublicTime').value;
+  const cutUrl = document.getElementById('upCutUrl').value.trim();
+  const cutStart = document.getElementById('upCutStart').value || '0';
+  const cutDur = document.getElementById('upCutDur').value || '5';
+  const yt = getComposerYtSettings();
 
   const videoObj = {
     id: 'v' + Date.now(), channelId, format: db.uploadFormat,
     title, desc, tags, file: driveUrl, driveFileId: currentDriveFileId,
     unlistedTime, publicTime, engine: db.selectedEngine, network: db.selectedNetwork,
     proxyId: db.selectedNetwork === 'PROXY' ? document.getElementById('upProxySelect').value : '',
-    status: 'PENDING', thumbData: currentThumbData, frameSec: db.uploadFormat === 'SHORT' ? lockedFrameSec : ''
+    status: 'PENDING', thumbData: currentThumbData, frameSec: db.uploadFormat === 'SHORT' ? lockedFrameSec : '',
+    ...yt
   };
 
   db.videos.unshift(videoObj);
@@ -971,9 +1175,19 @@ async function scheduleVideo() {
     formData.append('description', desc);
     formData.append('tags', tags);
     formData.append('privacy', 'unlisted');
+    formData.append('network', db.selectedNetwork);
     formData.append('clientId', ch.clientId);
     formData.append('secret', ch.secret);
     formData.append('token', ch.token);
+    formData.append('madeForKids', yt.madeForKids);
+    formData.append('categoryId', yt.categoryId);
+    formData.append('license', yt.license);
+    formData.append('containsSyntheticMedia', yt.containsSyntheticMedia);
+    formData.append('paidPromotion', yt.paidPromotion);
+    formData.append('embeddable', yt.embeddable);
+    formData.append('publicStatsViewable', yt.publicStatsViewable);
+    formData.append('location', yt.location);
+    formData.append('playlistId', yt.playlistId);
 
     if (db.selectedNetwork === 'PROXY') {
       const px = db.proxies.find(p => p.id === document.getElementById('upProxySelect').value);
@@ -985,10 +1199,22 @@ async function scheduleVideo() {
       }
     }
 
-    toast('Termux se YouTube par upload ho raha hai...');
-    log(`Uploading "${title}" via Termux (${db.selectedNetwork})...`);
+    let endpoint = '/upload';
+    if (cutUrl) {
+      endpoint = '/cut-and-merge';
+      formData.append('sourceUrl', cutUrl);
+      formData.append('startSec', cutStart);
+      formData.append('clipDur', cutDur);
+      formData.append('maxTotal', '60');
+      toast('5s Cut + Merge + Upload shuru hua...');
+      log(`Termux Cut & Merge started: "${title}"`);
+    } else {
+      toast('Termux se YouTube par upload ho raha hai...');
+      log(`Uploading "${title}" via Termux (${db.selectedNetwork})...`);
+    }
+
     try {
-      const res = await fetch(`${termuxUrl}/upload`, { method: 'POST', body: formData });
+      const res = await fetch(`${termuxUrl}${endpoint}`, { method: 'POST', body: formData });
       const data = await res.json();
       if (data.ok) {
         videoObj.status = 'UNLISTED_DONE';
@@ -1012,6 +1238,7 @@ async function scheduleVideo() {
       toast('Termux server se connect nahi hua');
     }
     document.getElementById('upTitle').value = '';
+    document.getElementById('upCutUrl').value = '';
     switchTab('queue');
     return;
   }
@@ -1023,31 +1250,14 @@ async function scheduleVideo() {
       const res = await fetch(gasUrl, {
         method: 'POST',
         body: JSON.stringify({
-          action: 'queueVideo',
-          channel: channelName,
-          title,
-          description: desc,
-          tags,
-          driveFileId: currentDriveFileId,
-          driveUrl,
-          unlistedTime: toIso(unlistedTime),
-          publicTime: toIso(publicTime)
+          action: 'queueVideo', channel: channelName, title, description: desc, tags,
+          driveFileId: currentDriveFileId, driveUrl, unlistedTime: toIso(unlistedTime), publicTime: toIso(publicTime)
         })
       });
       const data = await res.json();
-      if (data.ok) {
-        videoObj.sheetId = data.id;
-        save();
-        log(`Synced to Google Sheet QUEUE (${data.id})`);
-        toast('Queued & Sent to Sheet! ✓');
-      } else {
-        log(`Sheet Queue Error: ${data.error}`);
-        toast('Sheet sync failed');
-      }
-    } catch (err) {
-      log(`Sheet Queue Network Error: ${err.message}`);
-      toast('Saved locally (Sheet sync failed)');
-    }
+      if (data.ok) { videoObj.sheetId = data.id; save(); log(`Synced to Google Sheet QUEUE (${data.id})`); toast('Queued & Sent to Sheet! ✓'); }
+      else { log(`Sheet Queue Error: ${data.error}`); toast('Sheet sync failed'); }
+    } catch (err) { log(`Sheet Queue Network Error: ${err.message}`); toast('Saved locally (Sheet sync failed)'); }
   } else {
     toast('Video queued!');
   }
@@ -1058,19 +1268,81 @@ async function scheduleVideo() {
 
 function openEditVideo(id) {
   const v = db.videos.find(x => x.id === id); if (!v) return;
-  document.getElementById('evId').value = v.id; document.getElementById('evTitle').value = v.title;
-  document.getElementById('evDesc').value = v.desc || ''; document.getElementById('evTags').value = v.tags || '';
-  document.getElementById('evUnlisted').value = v.unlistedTime || ''; document.getElementById('evPublic').value = v.publicTime || '';
-  document.getElementById('evUnlistedDisp').textContent = fmtTime(v.unlistedTime); document.getElementById('evPublicDisp').textContent = fmtTime(v.publicTime);
-  document.getElementById('evEngine').value = v.engine || 'CLOUD'; document.getElementById('evNetwork').value = v.network || 'MOBILE';
+  document.getElementById('evId').value = v.id;
+  document.getElementById('evTitle').value = v.title;
+  document.getElementById('evDesc').value = v.desc || '';
+  document.getElementById('evTags').value = v.tags || '';
+  document.getElementById('evUnlisted').value = v.unlistedTime || '';
+  document.getElementById('evPublic').value = v.publicTime || '';
+  document.getElementById('evUnlistedDisp').textContent = fmtTime(v.unlistedTime);
+  document.getElementById('evPublicDisp').textContent = fmtTime(v.publicTime);
+  document.getElementById('evEngine').value = v.engine || 'CLOUD';
+  document.getElementById('evNetwork').value = v.network || 'MOBILE';
+  document.getElementById('evMadeForKids').value = v.madeForKids || 'false';
+  document.getElementById('evCategory').value = v.categoryId || '22';
+  document.getElementById('evLicense').value = v.license || 'youtube';
+  document.getElementById('evSynthetic').value = v.containsSyntheticMedia || 'false';
+  document.getElementById('evPaidPromo').value = v.paidPromotion || 'false';
+  document.getElementById('evEmbeddable').value = v.embeddable || 'true';
+  document.getElementById('evPublicStats').value = v.publicStatsViewable || 'true';
+  document.getElementById('evLocation').value = v.location || '';
+  document.getElementById('evPlaylistId').value = v.playlistId || '';
   document.getElementById('editVideoModal').classList.add('open');
 }
-function saveVideoEdit() {
+
+async function saveVideoEdit() {
   const v = db.videos.find(x => x.id === document.getElementById('evId').value); if (!v) return;
-  v.title = document.getElementById('evTitle').value; v.desc = document.getElementById('evDesc').value; v.tags = document.getElementById('evTags').value;
-  v.unlistedTime = document.getElementById('evUnlisted').value; v.publicTime = document.getElementById('evPublic').value;
-  v.engine = document.getElementById('evEngine').value; v.network = document.getElementById('evNetwork').value;
-  save(); closeModal('editVideoModal'); renderAll(); toast('Video updated');
+  v.title = document.getElementById('evTitle').value.trim();
+  v.desc = document.getElementById('evDesc').value;
+  v.tags = document.getElementById('evTags').value;
+  v.unlistedTime = document.getElementById('evUnlisted').value;
+  v.publicTime = document.getElementById('evPublic').value;
+  v.engine = document.getElementById('evEngine').value;
+  v.network = document.getElementById('evNetwork').value;
+  v.madeForKids = document.getElementById('evMadeForKids').value;
+  v.categoryId = document.getElementById('evCategory').value;
+  v.license = document.getElementById('evLicense').value;
+  v.containsSyntheticMedia = document.getElementById('evSynthetic').value;
+  v.paidPromotion = document.getElementById('evPaidPromo').value;
+  v.embeddable = document.getElementById('evEmbeddable').value;
+  v.publicStatsViewable = document.getElementById('evPublicStats').value;
+  v.location = document.getElementById('evLocation').value.trim();
+  v.playlistId = document.getElementById('evPlaylistId').value.trim();
+  save();
+
+  const termuxUrl = (db.settings.termuxUrl || '').trim().replace(/\/+$/, '');
+  const ch = db.channels.find(c => c.id === v.channelId);
+  if (v.youtubeId && termuxUrl && ch && ch.clientId && ch.secret && ch.token) {
+    try {
+      toast('YouTube par video update ho rahi hai...');
+      const res = await fetch(`${termuxUrl}/update-video`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          videoId: v.youtubeId,
+          title: v.title,
+          description: v.desc,
+          tags: v.tags,
+          categoryId: v.categoryId,
+          madeForKids: v.madeForKids === 'true',
+          license: v.license,
+          embeddable: v.embeddable === 'true',
+          publicStatsViewable: v.publicStatsViewable === 'true',
+          containsSyntheticMedia: v.containsSyntheticMedia === 'true',
+          clientId: ch.clientId,
+          secret: ch.secret,
+          token: ch.token
+        })
+      });
+      const data = await res.json();
+      if (data.ok) { log(`YT Studio live update done: ${v.youtubeId}`); toast('YouTube par update ho gaya! ✓'); }
+      else { log(`YT Update Error: ${data.error}`); toast('Local save hua (YT update failed)'); }
+    } catch (e) { toast('Local save hua (Termux offline hai)'); }
+  } else {
+    toast('Video updated locally! ✓');
+  }
+  closeModal('editVideoModal');
+  renderAll();
 }
 
 function openLivePreview() {
@@ -1191,12 +1463,7 @@ function loadThumbBg(e) {
     const dataUrl = ev.target.result;
     thumbBgBase64 = dataUrl.split(',')[1] || '';
     const img = new Image();
-    img.onload = () => {
-      thumbBgImg = img;
-      document.getElementById('aiPhotoStatus').textContent = `✓ ${f.name}`;
-      drawThumb();
-      toast('Photo uploaded for Nano Banana Pro');
-    };
+    img.onload = () => { thumbBgImg = img; document.getElementById('aiPhotoStatus').textContent = `✓ ${f.name}`; drawThumb(); toast('Photo uploaded for Nano Banana Pro'); };
     img.src = dataUrl;
   };
   r.readAsDataURL(f);
@@ -1219,8 +1486,7 @@ async function generateNanoBanana() {
   if (model === 'canvas') {
     if (promptText) document.getElementById('thumbText').value = promptText.toUpperCase();
     document.getElementById('aiResultImg').style.display = 'none';
-    drawThumb();
-    return toast('Canvas preview updated');
+    drawThumb(); return toast('Canvas preview updated');
   }
   if (!key) return toast('Pehle upar Gemini API Key save karo');
   if (!promptText) return toast('Pehle full prompt likho');
@@ -1230,20 +1496,12 @@ async function generateNanoBanana() {
   try {
     const parts = [{ text: `${promptText}. Format: ${aspect}. Ultra sharp, high contrast, ready for YouTube.` }];
     if (thumbBgBase64) parts.push({ inline_data: { mime_type: thumbBgMime, data: thumbBgBase64 } });
-
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
-      })
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ['IMAGE', 'TEXT'] } })
     });
     const data = await res.json();
-    if (data?.error) {
-      document.getElementById('aiEngineBadge').textContent = 'Error';
-      return toast(data.error.message ? data.error.message.slice(0, 60) : 'API Error');
-    }
+    if (data?.error) { document.getElementById('aiEngineBadge').textContent = 'Error'; return toast(data.error.message ? data.error.message.slice(0, 60) : 'API Error'); }
     const respParts = data?.candidates?.[0]?.content?.parts || [];
     const imgPart = respParts.find(p => p.inlineData || p.inline_data);
     const raw = imgPart?.inlineData || imgPart?.inline_data;
@@ -1254,14 +1512,8 @@ async function generateNanoBanana() {
       rImg.src = aiGeneratedDataUrl; rImg.style.display = 'block';
       document.getElementById('aiEngineBadge').textContent = 'Generated ✓';
       toast('Nano Banana Pro thumbnail ready! 🍌');
-    } else {
-      document.getElementById('aiEngineBadge').textContent = 'No Image';
-      toast('Model ne image nahi bheji — fallback model try karo');
-    }
-  } catch (err) {
-    document.getElementById('aiEngineBadge').textContent = 'Error';
-    toast('Network/API error — key check karo');
-  }
+    } else { document.getElementById('aiEngineBadge').textContent = 'No Image'; toast('Model ne image nahi bheji — fallback model try karo'); }
+  } catch (err) { document.getElementById('aiEngineBadge').textContent = 'Error'; toast('Network/API error — key check karo'); }
 }
 
 function drawThumb() {
@@ -1293,10 +1545,7 @@ function drawThumb() {
   const lineH = fontSz * 1.15;
   let startY = (c.height / 2) - ((lines.length - 1) * lineH) / 2;
   ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-  lines.forEach((l, i) => {
-    ctx.strokeText(l, c.width / 2, startY + i * lineH);
-    ctx.fillStyle = '#ffffff'; ctx.fillText(l, c.width / 2, startY + i * lineH);
-  });
+  lines.forEach((l, i) => { ctx.strokeText(l, c.width / 2, startY + i * lineH); ctx.fillStyle = '#ffffff'; ctx.fillText(l, c.width / 2, startY + i * lineH); });
   const sub = document.getElementById('thumbSub').value.trim();
   if (sub) {
     const by = startY + (lines.length - 1) * lineH + 22;
@@ -1331,33 +1580,13 @@ function renderSheet() {
 
 async function syncChannelsToSheet(silent = false) {
   const gasUrl = (db.settings.gasUrl || '').trim();
-  if (!gasUrl) {
-    if (!silent) toast('Pehle Engine → Connection mein Web App URL save karo');
-    return false;
-  }
+  if (!gasUrl) { if (!silent) toast('Pehle Engine → Connection mein Web App URL save karo'); return false; }
   try {
-    const res = await fetch(gasUrl, {
-      method: 'POST',
-      body: JSON.stringify({
-        action: 'syncChannels',
-        channels: db.channels
-      })
-    });
+    const res = await fetch(gasUrl, { method: 'POST', body: JSON.stringify({ action: 'syncChannels', channels: db.channels }) });
     const data = await res.json();
-    if (data.ok) {
-      log(`Synced ${data.count} channel(s) to Google Sheet`);
-      if (!silent) toast(`Channels Synced (${data.count}) ✓`);
-      return true;
-    } else {
-      log(`Channel Sync Error: ${data.error}`);
-      if (!silent) toast('Channel sync failed');
-      return false;
-    }
-  } catch (err) {
-    log(`Channel Sync Error: ${err.message}`);
-    if (!silent) toast('Network error while syncing channels');
-    return false;
-  }
+    if (data.ok) { log(`Synced ${data.count} channel(s) to Google Sheet`); if (!silent) toast(`Channels Synced (${data.count}) ✓`); return true; }
+    else { log(`Channel Sync Error: ${data.error}`); if (!silent) toast('Channel sync failed'); return false; }
+  } catch (err) { log(`Channel Sync Error: ${err.message}`); if (!silent) toast('Network error while syncing channels'); return false; }
 }
 
 async function syncSheet() {
@@ -1373,38 +1602,24 @@ async function refreshQueueStatus(silent = false) {
     const res = await fetch(gasUrl + '?t=' + Date.now());
     const data = await res.json();
     if (!data.ok || !Array.isArray(data.videos)) return;
-
     let updated = 0;
     db.videos.forEach(v => {
-      const match = data.videos.find(sv =>
-        (v.sheetId && sv.id === v.sheetId) ||
-        (!v.sheetId && sv.title === v.title)
-      );
+      const match = data.videos.find(sv => (v.sheetId && sv.id === v.sheetId) || (!v.sheetId && sv.title === v.title));
       if (match) {
         let mapped = 'PENDING';
         const st = String(match.status || '').toUpperCase();
         if (st.includes('SENT') || st.includes('PUBLIC')) mapped = 'PUBLISHED';
         else if (st.includes('UNLISTED')) mapped = 'UNLISTED_DONE';
         else if (st.includes('FAIL') || st.includes('ERROR')) mapped = 'FAILED';
-
         if (v.status !== mapped || v.lastLog !== match.lastLog) {
-          v.status = mapped;
-          v.youtubeId = match.youtubeId || '';
-          v.lastLog = match.lastLog || '';
-          updated++;
+          v.status = mapped; v.youtubeId = match.youtubeId || v.youtubeId || ''; v.lastLog = match.lastLog || ''; updated++;
         }
       }
     });
-
-    if (updated > 0) {
-      save();
-      log(`Live status updated (${updated} video)`);
-    }
+    if (updated > 0) { save(); log(`Live status updated (${updated} video)`); }
     renderAll();
     if (!silent) toast('Status refreshed from Sheet ✓');
-  } catch (err) {
-    if (!silent) toast('Status fetch error');
-  }
+  } catch (err) { if (!silent) toast('Status fetch error'); }
 }
 
 function selectCmNet(n) {
@@ -1433,6 +1648,7 @@ function openEditChannel(id) {
 }
 async function saveChannel() {
   const id = document.getElementById('cmId').value;
+  const existing = id ? db.channels.find(x => x.id === id) : null;
   const obj = {
     id: id || 'ch' + Date.now(),
     name: document.getElementById('cmName').value.trim() || 'Channel',
@@ -1442,13 +1658,12 @@ async function saveChannel() {
     proxyId: document.getElementById('cmProxy').value,
     clientId: document.getElementById('cmClientId').value.trim(),
     secret: document.getElementById('cmSecret').value.trim(),
-    token: document.getElementById('cmToken').value.trim()
+    token: document.getElementById('cmToken').value.trim(),
+    ytDefaults: existing?.ytDefaults || {}
   };
   if (id) db.channels[db.channels.findIndex(x => x.id === id)] = obj;
   else db.channels.push(obj);
-  save();
-  closeModal('channelModal');
-  renderAll();
+  save(); closeModal('channelModal'); renderAll();
   toast('Channel saved! Sheet sync ho raha hai...');
   await syncChannelsToSheet(false);
 }
@@ -1496,7 +1711,19 @@ function importBackup(e) {
 function resetAll() { localStorage.removeItem(KEY); db = JSON.parse(JSON.stringify(DEFAULT_DATA)); save(); setTheme('dark'); renderAll(); toast('Demo data reset'); }
 
 function renderAll() {
-  document.getElementById('upChannel').innerHTML = db.channels.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  const upCh = document.getElementById('upChannel');
+  const prevUp = upCh.value;
+  upCh.innerHTML = db.channels.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  if (db.channels.some(c => c.id === prevUp)) upCh.value = prevUp;
+
+  const qf = document.getElementById('queueChannelFilter');
+  if (qf) {
+    const prevQf = qf.value || 'ALL';
+    qf.innerHTML = `<option value="ALL">All Channels (${db.videos.length})</option>` +
+      db.channels.map(c => `<option value="${c.id}">${c.name} (${db.videos.filter(v => v.channelId === c.id).length})</option>`).join('');
+    qf.value = db.channels.some(c => c.id === prevQf) ? prevQf : 'ALL';
+  }
+
   fillProxySelects();
   document.getElementById('setGasUrl').value = db.settings.gasUrl || '';
   document.getElementById('setSheetUrl').value = db.settings.sheetUrl || '';
@@ -1509,7 +1736,7 @@ function renderAll() {
 setTheme(db.theme || 'dark');
 document.getElementById('upUnlistedTime').value = defaultTime(60);
 document.getElementById('upPublicTime').value = defaultTime(90);
-updateTimeBadges(); setAiThumbMode('LONG'); renderAll();
+updateTimeBadges(); setAiThumbMode('LONG'); renderAll(); syncChannelNetwork();
 setInterval(() => refreshQueueStatus(true), 30000);
 refreshQueueStatus(true);
 
