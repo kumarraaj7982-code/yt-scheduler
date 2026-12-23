@@ -156,6 +156,7 @@
   .b-muted { background: var(--bg-card-2); color: var(--muted); }
   .v-times { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
   .v-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .v-log { font-size: 10.5px; color: var(--muted); margin-bottom: 8px; }
 
   .terminal { background: var(--term-bg); border: 1px solid var(--border-subtle); border-radius: 14px; overflow: hidden; margin-top: 12px; }
   .term-head { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: #a1a1aa; }
@@ -256,7 +257,7 @@
       <div id="heroDesc" class="hero-desc">Queue is empty — nothing will be posted</div>
       <div class="hero-actions">
         <button class="btn btn-red-solid btn-full" onclick="runNextNow()">▶ Post next now</button>
-        <button class="btn btn-ghost btn-icon" onclick="renderAll()" title="Refresh">↻</button>
+        <button class="btn btn-ghost btn-icon" onclick="refreshQueueStatus(false)" title="Refresh">↻</button>
       </div>
     </div>
 
@@ -389,7 +390,7 @@
     </div>
   </section>
 
-  <!-- 3. AI STUDIO (NANO BANANA PRO + REAL GEMINI COPY + CANVAS) -->
+  <!-- 3. AI STUDIO -->
   <section id="tab-ai" class="tab-pane">
     <div class="page-h1">AI Studio</div>
     <div class="page-sub">Real Gemini Copy & Nano Banana Pro Image Generation/Editing.</div>
@@ -444,7 +445,7 @@
 
       <div class="field">
         <label class="label">Full Image Prompt</label>
-        <textarea id="aiThumbPrompt" class="textarea" placeholder="Poora prompt likho... e.g. Edit this YouTube thumbnail, replace 'Install app' text with a glowing red video play icon, add bold 3D neon rim lighting, dramatic dark studio background, ultra sharp 4K."></textarea>
+        <textarea id="aiThumbPrompt" class="textarea" placeholder="Poora prompt likho..."></textarea>
       </div>
 
       <div class="chip-row">
@@ -762,8 +763,9 @@ function renderQueue() {
     el.innerHTML = `<div class="empty-card"><div style="font-size:34px;color:var(--accent)">▤</div><div class="empty-title">Queue is empty</div><div class="empty-sub">Tap + to add a batch of videos.<br>One goes out on your schedule.</div><button class="btn btn-red-solid" onclick="switchTab('upload')">Compose video</button></div>`;
   } else {
     el.innerHTML = list.map(v => {
-      const bCls = v.status === 'PUBLISHED' ? 'b-green' : (v.status === 'UNLISTED_DONE' ? 'b-blue' : 'b-red');
-      return `<div class="v-card"><div class="v-top"><div style="display:flex;gap:10px;align-items:center;min-width:0">${v.thumbData?`<img class="v-thumb ${v.format==='SHORT'?'short':''}" src="${v.thumbData}">`:''}<div class="v-title">${v.title}</div></div><span class="badge ${bCls}">${v.status.replace('_DONE','')}</span></div><div class="v-meta"><span class="badge b-red">${v.format}</span><span class="badge b-muted">${getChName(v.channelId)}</span><span class="badge b-muted">${v.network}</span>${v.frameSec?`<span class="badge b-muted">Frame ${v.frameSec}</span>`:''}</div><div class="v-times"><span>Unlisted: <b>${fmtTime(v.unlistedTime)}</b></span><span>Public: <b>${fmtTime(v.publicTime)}</b></span></div><div class="v-actions"><button class="btn btn-ghost btn-sm" onclick="openEditVideo('${v.id}')">✎ Edit</button><button class="btn btn-red-soft btn-sm" onclick="db.videos=db.videos.filter(x=>x.id!=='${v.id}');save();renderAll()">Delete</button></div></div>`;
+      const bCls = v.status === 'PUBLISHED' ? 'b-green' : (v.status === 'UNLISTED_DONE' ? 'b-blue' : (v.status === 'FAILED' ? 'b-amber' : 'b-red'));
+      const bLbl = v.status === 'PUBLISHED' ? 'SENT' : v.status.replace('_DONE','');
+      return `<div class="v-card"><div class="v-top"><div style="display:flex;gap:10px;align-items:center;min-width:0">${v.thumbData?`<img class="v-thumb ${v.format==='SHORT'?'short':''}" src="${v.thumbData}">`:''}<div class="v-title">${v.title}</div></div><span class="badge ${bCls}">${bLbl}</span></div><div class="v-meta"><span class="badge b-red">${v.format}</span><span class="badge b-muted">${getChName(v.channelId)}</span><span class="badge b-muted">${v.network}</span>${v.frameSec?`<span class="badge b-muted">Frame ${v.frameSec}</span>`:''}</div><div class="v-times"><span>Unlisted: <b>${fmtTime(v.unlistedTime)}</b></span><span>Public: <b>${fmtTime(v.publicTime)}</b></span></div>${v.lastLog?`<div class="v-log">${v.lastLog}</div>`:''}<div class="v-actions"><button class="btn btn-ghost btn-sm" onclick="openEditVideo('${v.id}')">✎ Edit</button><button class="btn btn-red-soft btn-sm" onclick="db.videos=db.videos.filter(x=>x.id!=='${v.id}');save();renderAll()">Delete</button></div></div>`;
     }).join('');
   }
   renderLogs();
@@ -959,6 +961,8 @@ async function scheduleVideo() {
       });
       const data = await res.json();
       if (data.ok) {
+        videoObj.sheetId = data.id;
+        save();
         log(`Synced to Google Sheet QUEUE (${data.id})`);
         toast('Queued & Sent to Sheet! ✓');
       } else {
@@ -1046,7 +1050,7 @@ function updateTimeBadges() {
   if (!isNaN(u) && !isNaN(p)) { const g = Math.round((p - u) / 60000); document.getElementById('publicGapBadge').textContent = g >= 0 ? `+${g}m after` : 'Check time'; }
 }
 
-/* AI COPY (REAL GEMINI API) */
+/* AI COPY */
 function saveAiKeys() { db.settings.geminiKey = document.getElementById('aiGeminiKey').value.trim(); save(); toast('API Key Saved'); }
 async function generateAiCopy() {
   const t = document.getElementById('aiTopic').value.trim();
@@ -1287,6 +1291,47 @@ async function syncSheet() {
   await syncChannelsToSheet(false);
 }
 
+async function refreshQueueStatus(silent = false) {
+  const gasUrl = (db.settings.gasUrl || '').trim();
+  if (!gasUrl) { renderAll(); return; }
+  try {
+    const res = await fetch(gasUrl + '?t=' + Date.now());
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.videos)) return;
+
+    let updated = 0;
+    db.videos.forEach(v => {
+      const match = data.videos.find(sv =>
+        (v.sheetId && sv.id === v.sheetId) ||
+        (!v.sheetId && sv.title === v.title)
+      );
+      if (match) {
+        let mapped = 'PENDING';
+        const st = String(match.status || '').toUpperCase();
+        if (st.includes('SENT') || st.includes('PUBLIC')) mapped = 'PUBLISHED';
+        else if (st.includes('UNLISTED')) mapped = 'UNLISTED_DONE';
+        else if (st.includes('FAIL') || st.includes('ERROR')) mapped = 'FAILED';
+
+        if (v.status !== mapped || v.lastLog !== match.lastLog) {
+          v.status = mapped;
+          v.youtubeId = match.youtubeId || '';
+          v.lastLog = match.lastLog || '';
+          updated++;
+        }
+      }
+    });
+
+    if (updated > 0) {
+      save();
+      log(`Live status updated (${updated} video)`);
+    }
+    renderAll();
+    if (!silent) toast('Status refreshed from Sheet ✓');
+  } catch (err) {
+    if (!silent) toast('Status fetch error');
+  }
+}
+
 function selectCmNet(n) {
   document.getElementById('cmNet').value = n;
   ['Mobile','Wifi','Proxy'].forEach(x => document.getElementById('cmNet'+x).classList.toggle('active', n === x.toUpperCase()));
@@ -1390,6 +1435,8 @@ setTheme(db.theme || 'dark');
 document.getElementById('upUnlistedTime').value = defaultTime(60);
 document.getElementById('upPublicTime').value = defaultTime(90);
 updateTimeBadges(); setAiThumbMode('LONG'); renderAll();
+setInterval(() => refreshQueueStatus(true), 30000);
+refreshQueueStatus(true);
 
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('installBtn').style.display = 'inline-flex'; });
