@@ -224,6 +224,7 @@
   canvas { display: block; margin: 10px auto 0; border-radius: 12px; border: 1px solid var(--border-subtle); max-width: 100%; height: auto; }
   #aiCanvas.short-canvas { width: 210px; }
   #aiResultImg { display: none; width: 100%; max-width: 360px; margin: 10px auto 0; border-radius: 12px; border: 1.5px solid var(--accent); }
+  .drive-status { font-size: 11px; margin-top: 6px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -346,7 +347,11 @@
       <div class="field"><label class="label">Title</label><input id="upTitle" class="input" placeholder="Top 5 AI Tools 2027"></div>
       <div class="field"><label class="label">Description</label><textarea id="upDesc" class="textarea" placeholder="Write description..."></textarea></div>
       <div class="field"><label class="label">Tags</label><input id="upTags" class="input" placeholder="shorts, viral, hindi"></div>
-      <div class="field"><label class="label">Drive Link / File</label><input id="upFile" class="input" placeholder="https://drive.google.com/..."></div>
+      <div class="field">
+        <label class="label">Drive Link / File</label>
+        <input id="upFile" class="input" placeholder="https://drive.google.com/...">
+        <div id="upDriveStatus" class="drive-status"></div>
+      </div>
 
       <input type="hidden" id="upUnlistedTime">
       <div class="time-card" onclick="openDarkTimePicker('upUnlistedTime', 'Unlisted Upload Time')">
@@ -681,7 +686,8 @@ const DEFAULT_DATA = {
   logs: ['[System] YT Studio + Nano Banana Pro ready.']
 };
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
-let currentVideoUrl = '', currentVideoName = '', currentThumbData = '', lockedFrameSec = '', dtTargetId = '';
+let currentVideoUrl = '', currentVideoName = '', currentDriveFileId = '', currentThumbData = '', lockedFrameSec = '', dtTargetId = '';
+let isUploadingDrive = false;
 let thumbBgImg = null, thumbBgBase64 = '', thumbBgMime = 'image/jpeg', aiGeneratedDataUrl = '', thumbColors = ['#1f0606', '#dc2626'];
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
 function log(msg) { db.logs.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`); db.logs = db.logs.slice(0, 30); renderLogs(); save(); }
@@ -782,16 +788,92 @@ function syncChannelNetwork() {
   if (ch) { selectNetwork(ch.net || 'MOBILE'); if (ch.proxyId) document.getElementById('upProxySelect').value = ch.proxyId; }
 }
 function goToAiThumb(fmt) { setAiThumbMode(fmt); switchTab('ai'); }
-function handleVideoSelect(e) {
+
+function setDriveStatus(msg, color) {
+  const el = document.getElementById('upDriveStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = color || 'var(--muted)';
+}
+
+async function uploadVideoToDrive(file) {
+  const gasUrl = (db.settings.gasUrl || '').trim();
+  if (!gasUrl) {
+    setDriveStatus('Engine → Connection mein Apps Script Web App URL dalo tab Drive auto-upload hoga.', 'var(--amber)');
+    return null;
+  }
+  if (file.size > 30 * 1024 * 1024) {
+    setDriveStatus('File 30 MB se badi hai — Apps Script ke liye chhota Short chuno ya Drive mein manually upload karo.', 'var(--amber)');
+    return null;
+  }
+
+  isUploadingDrive = true;
+  setDriveStatus('⏳ Google Drive mein video upload ho rahi hai...', 'var(--amber)');
+  log(`Uploading "${file.name}" to Google Drive...`);
+  toast('Uploading to Google Drive...');
+
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    const res = await fetch(gasUrl, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'uploadVideo',
+        fileName: file.name,
+        mimeType: file.type || 'video/mp4',
+        base64: base64
+      })
+    });
+
+    const data = await res.json();
+    isUploadingDrive = false;
+
+    if (!data.ok) {
+      setDriveStatus('Upload failed: ' + (data.error || 'Unknown error'), 'var(--accent)');
+      log('Drive upload failed: ' + (data.error || 'Unknown error'));
+      toast('Drive upload failed');
+      return null;
+    }
+
+    currentDriveFileId = data.fileId || '';
+    document.getElementById('upFile').value = data.url || '';
+    setDriveStatus('✓ Drive upload complete! URL box mein aa gaya hai.', 'var(--green)');
+    log(`Drive URL ready: ${data.url}`);
+    toast('Drive URL ready! ✓');
+    return data;
+  } catch (err) {
+    isUploadingDrive = false;
+    setDriveStatus('Upload error: ' + err.message, 'var(--accent)');
+    log('Drive upload error: ' + err.message);
+    toast('Drive upload error');
+    return null;
+  }
+}
+
+async function handleVideoSelect(e) {
   const f = e.target.files[0]; if (!f) return;
   if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
-  currentVideoUrl = URL.createObjectURL(f); currentVideoName = f.name;
+  currentVideoUrl = URL.createObjectURL(f);
+  currentVideoName = f.name;
+  currentDriveFileId = '';
   document.getElementById('videoPreviewEl').src = currentVideoUrl;
   document.getElementById('videoFileName').textContent = `${f.name} (${(f.size/(1024*1024)).toFixed(1)} MB)`;
   document.getElementById('videoPreviewBox').style.display = 'block';
-  if (!document.getElementById('upFile').value) document.getElementById('upFile').value = f.name;
-  toast('Video loaded');
+  document.getElementById('upFile').value = f.name;
+
+  if (db.selectedEngine === 'CLOUD' && (db.settings.gasUrl || '').trim()) {
+    await uploadVideoToDrive(f);
+  } else {
+    setDriveStatus('Video selected (Drive auto-upload ke liye Engine → Connection mein Web App URL save karo).', 'var(--muted)');
+    toast('Video loaded');
+  }
 }
+
 function onVideoLoaded() {
   const v = document.getElementById('videoPreviewEl'), sl = document.getElementById('frameSlider');
   sl.max = isFinite(v.duration) ? v.duration.toFixed(1) : 60; sl.value = 0;
@@ -813,7 +895,15 @@ function captureExactFrame() {
   document.getElementById('thumbPreviewBox').style.display = 'block';
   toast(`Frame locked @ ${lockedFrameSec}`);
 }
-function clearVideoFile(e) { e.stopPropagation(); currentVideoUrl = ''; document.getElementById('videoPreviewBox').style.display = 'none'; }
+function clearVideoFile(e) {
+  e.stopPropagation();
+  currentVideoUrl = '';
+  currentVideoName = '';
+  currentDriveFileId = '';
+  document.getElementById('videoPreviewBox').style.display = 'none';
+  document.getElementById('upFile').value = '';
+  setDriveStatus('', 'var(--muted)');
+}
 function handleThumbSelect(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
@@ -825,18 +915,66 @@ function handleThumbSelect(e) {
   }; r.readAsDataURL(f);
 }
 function clearThumbFile(e) { e.stopPropagation(); currentThumbData = ''; lockedFrameSec = ''; document.getElementById('thumbPreviewBox').style.display = 'none'; }
-function scheduleVideo() {
+
+async function scheduleVideo() {
+  if (isUploadingDrive) return toast('Video abhi Google Drive par upload ho rahi hai — thoda ruko');
   const title = document.getElementById('upTitle').value.trim(); if (!title) return toast('Enter video title');
-  db.videos.unshift({
-    id: 'v' + Date.now(), channelId: document.getElementById('upChannel').value, format: db.uploadFormat,
-    title, desc: document.getElementById('upDesc').value, tags: document.getElementById('upTags').value,
-    file: document.getElementById('upFile').value || currentVideoName,
-    unlistedTime: document.getElementById('upUnlistedTime').value, publicTime: document.getElementById('upPublicTime').value,
-    engine: db.selectedEngine, network: db.selectedNetwork,
+  const channelId = document.getElementById('upChannel').value;
+  const channelName = getChName(channelId);
+  const desc = document.getElementById('upDesc').value;
+  const tags = document.getElementById('upTags').value;
+  const driveUrl = document.getElementById('upFile').value.trim() || currentVideoName;
+  const unlistedTime = document.getElementById('upUnlistedTime').value;
+  const publicTime = document.getElementById('upPublicTime').value;
+
+  const videoObj = {
+    id: 'v' + Date.now(), channelId, format: db.uploadFormat,
+    title, desc, tags, file: driveUrl, driveFileId: currentDriveFileId,
+    unlistedTime, publicTime, engine: db.selectedEngine, network: db.selectedNetwork,
     proxyId: db.selectedNetwork === 'PROXY' ? document.getElementById('upProxySelect').value : '',
     status: 'PENDING', thumbData: currentThumbData, frameSec: db.uploadFormat === 'SHORT' ? lockedFrameSec : ''
-  });
-  log(`Queued [${db.uploadFormat}] "${title}"`); save(); document.getElementById('upTitle').value = ''; toast('Video queued!'); switchTab('queue');
+  };
+
+  db.videos.unshift(videoObj);
+  log(`Queued [${db.uploadFormat}] "${title}"`);
+  save();
+
+  const gasUrl = (db.settings.gasUrl || '').trim();
+  if (gasUrl && db.selectedEngine === 'CLOUD') {
+    try {
+      const toIso = (val) => { const d = new Date(val); return isNaN(d) ? '' : d.toISOString(); };
+      const res = await fetch(gasUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'queueVideo',
+          channel: channelName,
+          title,
+          description: desc,
+          tags,
+          driveFileId: currentDriveFileId,
+          driveUrl,
+          unlistedTime: toIso(unlistedTime),
+          publicTime: toIso(publicTime)
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        log(`Synced to Google Sheet QUEUE (${data.id})`);
+        toast('Queued & Sent to Sheet! ✓');
+      } else {
+        log(`Sheet Queue Error: ${data.error}`);
+        toast('Sheet sync failed');
+      }
+    } catch (err) {
+      log(`Sheet Queue Network Error: ${err.message}`);
+      toast('Saved locally (Sheet sync failed)');
+    }
+  } else {
+    toast('Video queued!');
+  }
+
+  document.getElementById('upTitle').value = '';
+  switchTab('queue');
 }
 
 function openEditVideo(id) {
