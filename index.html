@@ -687,7 +687,7 @@ const DEFAULT_DATA = {
   logs: ['[System] YT Studio + Nano Banana Pro ready.']
 };
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
-let currentVideoUrl = '', currentVideoName = '', currentDriveFileId = '', currentThumbData = '', lockedFrameSec = '', dtTargetId = '';
+let currentVideoUrl = '', currentVideoName = '', currentVideoFile = null, currentDriveFileId = '', currentThumbData = '', lockedFrameSec = '', dtTargetId = '';
 let isUploadingDrive = false;
 let thumbBgImg = null, thumbBgBase64 = '', thumbBgMime = 'image/jpeg', aiGeneratedDataUrl = '', thumbColors = ['#1f0606', '#dc2626'];
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
@@ -779,7 +779,16 @@ function selectUploadFormat(fmt) {
   document.getElementById('shortThumbSection').style.display = fmt === 'SHORT' ? 'block' : 'none';
   document.getElementById('upVideoSub').textContent = fmt === 'SHORT' ? '9:16 Vertical Short' : '16:9 Long Video (.mp4 / .mov / .mkv)';
 }
-function selectEngine(e) { db.selectedEngine = e; document.getElementById('engCloud').classList.toggle('active', e === 'CLOUD'); document.getElementById('engTermux').classList.toggle('active', e === 'TERMUX'); }
+function selectEngine(e) {
+  db.selectedEngine = e;
+  document.getElementById('engCloud').classList.toggle('active', e === 'CLOUD');
+  document.getElementById('engTermux').classList.toggle('active', e === 'TERMUX');
+  if (e === 'TERMUX') {
+    setDriveStatus('📱 Termux Proxy चुना गया है — Queue Video दबाते ही सीधे फोन से अपलोड होगा।', 'var(--amber)');
+  } else {
+    setDriveStatus('☁️ Google Drive चुना गया है — वीडियो Drive + Apps Script से शेड्यूल होगी।', 'var(--green)');
+  }
+}
 function selectNetwork(n) {
   db.selectedNetwork = n;
   ['Mobile','Wifi','Proxy'].forEach(x => document.getElementById('net'+x).classList.toggle('active', n === x.toUpperCase()));
@@ -862,6 +871,7 @@ async function handleVideoSelect(e) {
   if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
   currentVideoUrl = URL.createObjectURL(f);
   currentVideoName = f.name;
+  currentVideoFile = f;
   currentDriveFileId = '';
   document.getElementById('videoPreviewEl').src = currentVideoUrl;
   document.getElementById('videoFileName').textContent = `${f.name} (${(f.size/(1024*1024)).toFixed(1)} MB)`;
@@ -870,6 +880,9 @@ async function handleVideoSelect(e) {
 
   if (db.selectedEngine === 'CLOUD' && (db.settings.gasUrl || '').trim()) {
     await uploadVideoToDrive(f);
+  } else if (db.selectedEngine === 'TERMUX') {
+    setDriveStatus('📱 Video ready for Termux Proxy — Queue Video दबाते ही सीधे फोन से अपलोड होगा।', 'var(--amber)');
+    toast('Video loaded for Termux');
   } else {
     setDriveStatus('Video selected (Drive auto-upload ke liye Engine → Connection mein Web App URL save karo).', 'var(--muted)');
     toast('Video loaded');
@@ -901,6 +914,7 @@ function clearVideoFile(e) {
   e.stopPropagation();
   currentVideoUrl = '';
   currentVideoName = '';
+  currentVideoFile = null;
   currentDriveFileId = '';
   document.getElementById('videoPreviewBox').style.display = 'none';
   document.getElementById('upFile').value = '';
@@ -940,6 +954,67 @@ async function scheduleVideo() {
   db.videos.unshift(videoObj);
   log(`Queued [${db.uploadFormat}] "${title}"`);
   save();
+
+  if (db.selectedEngine === 'TERMUX') {
+    const termuxUrl = (db.settings.termuxUrl || '').trim().replace(/\/+$/, '');
+    if (!termuxUrl) { toast('Engine mein Termux Server URL save karo'); return; }
+    if (!currentVideoFile) { toast('Pehle phone se video select karo'); return; }
+
+    const ch = db.channels.find(c => c.id === channelId);
+    if (!ch || !ch.clientId || !ch.secret || !ch.token) {
+      toast('Is channel ke API tokens missing hain'); return;
+    }
+
+    const formData = new FormData();
+    formData.append('video', currentVideoFile);
+    formData.append('title', title);
+    formData.append('description', desc);
+    formData.append('tags', tags);
+    formData.append('privacy', 'unlisted');
+    formData.append('clientId', ch.clientId);
+    formData.append('secret', ch.secret);
+    formData.append('token', ch.token);
+
+    if (db.selectedNetwork === 'PROXY') {
+      const px = db.proxies.find(p => p.id === document.getElementById('upProxySelect').value);
+      if (px) {
+        formData.append('proxyHost', px.host || '');
+        formData.append('proxyPort', px.port || '');
+        formData.append('proxyUser', px.user || '');
+        formData.append('proxyPass', px.pass || '');
+      }
+    }
+
+    toast('Termux se YouTube par upload ho raha hai...');
+    log(`Uploading "${title}" via Termux (${db.selectedNetwork})...`);
+    try {
+      const res = await fetch(`${termuxUrl}/upload`, { method: 'POST', body: formData });
+      const data = await res.json();
+      if (data.ok) {
+        videoObj.status = 'UNLISTED_DONE';
+        videoObj.youtubeId = data.videoId || '';
+        videoObj.lastLog = 'Uploaded via Termux: ' + (data.videoId || '');
+        save();
+        log(`Termux upload success! ID: ${data.videoId}`);
+        toast('Termux Upload Done (Unlisted)! ✓');
+      } else {
+        videoObj.status = 'FAILED';
+        videoObj.lastLog = data.error || 'Termux upload failed';
+        save();
+        log(`Termux Error: ${data.error}`);
+        toast('Termux upload failed');
+      }
+    } catch (err) {
+      videoObj.status = 'FAILED';
+      videoObj.lastLog = err.message;
+      save();
+      log(`Termux Network Error: ${err.message}`);
+      toast('Termux server se connect nahi hua');
+    }
+    document.getElementById('upTitle').value = '';
+    switchTab('queue');
+    return;
+  }
 
   const gasUrl = (db.settings.gasUrl || '').trim();
   if (gasUrl && db.selectedEngine === 'CLOUD') {
