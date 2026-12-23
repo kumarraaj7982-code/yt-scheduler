@@ -3,226 +3,291 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#070709">
-<title>YT Auto-Scheduler Bot Pro</title>
+<meta name="theme-color" content="#050508">
+<title>YT Auto-Scheduler Pro 2027</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <style>
   :root {
-    --bg: #070709;
-    --bg-card: rgba(20, 20, 26, 0.88);
-    --bg-input: #14141a;
-    --border: rgba(255, 255, 255, 0.09);
-    --text: #f4f4f5;
-    --muted: #a1a1aa;
+    --bg: #050508;
+    --bg-card: rgba(18, 18, 26, 0.72);
+    --bg-elevated: rgba(28, 28, 40, 0.85);
+    --bg-input: rgba(10, 10, 15, 0.75);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-bright: rgba(255, 255, 255, 0.16);
+    --text: #f8fafc;
+    --muted: #94a3b8;
     --green: #10b981;
-    --green-soft: rgba(16, 185, 129, 0.14);
+    --green-glow: rgba(16, 185, 129, 0.25);
     --amber: #f59e0b;
-    --amber-soft: rgba(245, 158, 11, 0.14);
-    --red: #ef4444;
-    --red-soft: rgba(239, 68, 68, 0.14);
+    --amber-glow: rgba(245, 158, 11, 0.22);
+    --red: #f43f5e;
+    --red-glow: rgba(244, 63, 94, 0.22);
     --blue: #3b82f6;
-    --blue-soft: rgba(59, 130, 246, 0.14);
-    --purple: #a855f7;
-    --purple-soft: rgba(168, 85, 247, 0.14);
+    --blue-glow: rgba(59, 130, 246, 0.25);
+    --purple: #8b5cf6;
+    --purple-glow: rgba(139, 92, 246, 0.28);
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --radius-sm: 12px;
     color-scheme: dark;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
     background-image:
-      radial-gradient(circle at 15% 0%, rgba(168, 85, 247, 0.12), transparent 40%),
-      radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.10), transparent 40%);
+      radial-gradient(circle at 10% -5%, rgba(139, 92, 246, 0.18), transparent 42%),
+      radial-gradient(circle at 92% 10%, rgba(16, 185, 129, 0.14), transparent 38%),
+      radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.10), transparent 45%);
     min-height: 100vh;
-    padding-bottom: 92px;
+    padding-bottom: 104px;
+    letter-spacing: -0.01em;
   }
-  .app-shell { max-width: 520px; margin: 0 auto; padding: 14px 12px 20px; }
-  .tab-pane { display: none; animation: fadeIn 0.18s ease; }
+  .app-shell { max-width: 520px; margin: 0 auto; padding: 14px 14px 20px; }
+  .tab-pane { display: none; animation: slideUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .tab-pane.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+  /* GLASS CARDS */
   .card {
-    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 14px; margin-bottom: 12px; backdrop-filter: blur(12px);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 14px;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.06);
   }
-  .section-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .section-title {
+    font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
 
+  /* TERMUX STATUS BANNER */
   .termux-banner {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 12px 14px; border-radius: 16px; margin-bottom: 12px;
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(20, 20, 26, 0.9));
+    padding: 12px 14px; border-radius: var(--radius-md); margin-bottom: 14px;
+    border: 1px solid rgba(244, 63, 94, 0.3);
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(18, 18, 26, 0.85));
+    backdrop-filter: blur(18px);
   }
   .termux-banner.running {
     border-color: rgba(16, 185, 129, 0.45);
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(20, 20, 26, 0.9));
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(18, 18, 26, 0.85));
   }
   .t-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); flex-shrink: 0; box-shadow: 0 0 10px var(--red); }
-  .termux-banner.running .pulse-dot { background: var(--green); box-shadow: 0 0 12px var(--green); animation: pulse 1.6s infinite; }
-  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.65; } }
+  .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); flex-shrink: 0; box-shadow: 0 0 12px var(--red); }
+  .termux-banner.running .pulse-dot { background: var(--green); box-shadow: 0 0 14px var(--green); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.65; } }
   .t-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .t-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .t-btns { display: flex; gap: 6px; flex-shrink: 0; }
 
+  /* MODERN BUTTONS */
   .btn {
-    border: 1px solid transparent; border-radius: 10px; padding: 8px 12px;
-    font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex;
-    align-items: center; justify-content: center; gap: 5px; transition: 0.15s;
+    border: 1px solid transparent; border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex;
+    align-items: center; justify-content: center; gap: 6px; transition: all 0.16s ease;
   }
   .btn:active { transform: scale(0.96); }
-  .btn-green { background: var(--green); color: #052e16; }
-  .btn-red { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
-  .btn-blue { background: var(--blue); color: #fff; }
-  .btn-amber { background: var(--amber); color: #1c1917; }
-  .btn-purple { background: var(--purple); color: #fff; }
-  .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text); border-color: var(--border); }
-  .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
-  .btn-full { width: 100%; padding: 11px; font-size: 13px; }
+  .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #022c22; box-shadow: 0 4px 16px var(--green-glow); }
+  .btn-red { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
+  .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 4px 16px var(--blue-glow); }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1917; box-shadow: 0 4px 16px var(--amber-glow); }
+  .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; box-shadow: 0 4px 18px var(--purple-glow); }
+  .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text); border-color: var(--border-bright); }
+  .btn-sm { padding: 7px 11px; font-size: 11px; border-radius: 10px; }
+  .btn-full { width: 100%; padding: 12px; font-size: 13px; }
 
-  .hero { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-  .hero-brand { display: flex; align-items: center; gap: 10px; }
-  .hero-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ec4899, #8b5cf6); overflow: hidden; }
+  /* HERO */
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .hero-brand { display: flex; align-items: center; gap: 12px; }
+  .hero-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ec4899, #8b5cf6); overflow: hidden; box-shadow: 0 6px 20px rgba(139,92,246,0.35); }
   .hero-icon img { width: 100%; height: 100%; object-fit: cover; }
-  .hero-title { font-size: 15px; font-weight: 800; }
-  .hero-sub { font-size: 11px; color: var(--muted); }
-  .quota-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-  .quota-bar { height: 7px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
-  .quota-fill { height: 100%; width: 64%; background: linear-gradient(90deg, var(--green), var(--blue), var(--purple)); border-radius: 99px; }
+  .hero-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .quota-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 7px; }
+  .quota-bar { height: 7px; background: rgba(255,255,255,0.07); border-radius: 99px; overflow: hidden; }
+  .quota-fill { height: 100%; width: 64%; background: linear-gradient(90deg, #10b981, #3b82f6, #8b5cf6); border-radius: 99px; }
 
-  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; }
-  .kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
-  .kpi-num { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  /* KPI BENTO GRID */
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .kpi-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px; cursor: pointer; backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); transition: 0.16s;
+  }
+  .kpi-card:active { transform: scale(0.97); }
+  .kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+  .kpi-num { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
-  .pill-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+  /* FILTER PILLS */
+  .pill-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
   .pill-row::-webkit-scrollbar { display: none; }
-  .pill { flex-shrink: 0; padding: 6px 12px; border-radius: 99px; font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-  .pill.active { background: #fff; color: #09090b; border-color: #fff; }
+  .pill {
+    flex-shrink: 0; padding: 7px 13px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+  }
+  .pill.active { background: #fff; color: #09090b; border-color: #fff; box-shadow: 0 4px 14px rgba(255,255,255,0.18); }
   .pill-cnt { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: rgba(255,255,255,0.12); }
   .pill.active .pill-cnt { background: rgba(0,0,0,0.12); color: #09090b; }
 
-  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; }
-  .b-green { background: var(--green-soft); color: #34d399; }
-  .b-amber { background: var(--amber-soft); color: #fbbf24; }
-  .b-red { background: var(--red-soft); color: #f87171; }
-  .b-blue { background: var(--blue-soft); color: #60a5fa; }
-  .b-purple { background: var(--purple-soft); color: #c084fc; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+  .b-green { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.22); }
+  .b-amber { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.22); }
+  .b-red { background: rgba(244,63,94,0.15); color: #fb7185; border: 1px solid rgba(244,63,94,0.22); }
+  .b-blue { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.22); }
+  .b-purple { background: rgba(139,92,246,0.16); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.25); }
 
-  .v-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
-  .v-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
-  .v-title { font-size: 13px; font-weight: 700; line-height: 1.35; }
+  /* VIDEO CARDS */
+  .v-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 10px; backdrop-filter: blur(18px); }
+  .v-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .v-title { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
   .v-meta { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
-  .v-times { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+  .v-times { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
   .v-actions { display: flex; gap: 6px; justify-content: flex-end; }
-  .v-thumb-mini { width: 64px; height: 36px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
-  .v-thumb-mini.short { width: 32px; height: 56px; }
+  .v-thumb-mini { width: 68px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-bright); flex-shrink: 0; }
+  .v-thumb-mini.short { width: 34px; height: 60px; }
 
-  .terminal { background: #0b0b0f; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-top: 12px; }
-  .term-head { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+  /* TERMINAL */
+  .terminal { background: rgba(7, 7, 11, 0.92); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-top: 12px; }
+  .term-head { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); }
   .dot { width: 8px; height: 8px; border-radius: 50%; }
-  .term-body { padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; line-height: 1.5; max-height: 140px; overflow-y: auto; color: #a7f3d0; }
+  .term-body { padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; line-height: 1.55; max-height: 140px; overflow-y: auto; color: #6ee7b7; }
 
-  .field { margin-bottom: 10px; }
-  .label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-  .input, .select, .textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; color: var(--text); font-size: 13px; outline: none; }
-  .input:focus, .select:focus, .textarea:focus { border-color: var(--purple); }
-  .textarea { min-height: 70px; resize: vertical; }
+  /* FORMS */
+  .field { margin-bottom: 12px; }
+  .label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .input, .select, .textarea {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border-bright);
+    border-radius: 12px; padding: 11px 12px; color: var(--text); font-size: 13px; outline: none; transition: 0.15s;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(139,92,246,0.18); }
+  .textarea { min-height: 74px; resize: vertical; }
 
+  /* UPLOAD DROP ZONE */
   .upload-drop {
-    border: 1.5px dashed rgba(255,255,255,0.2); border-radius: 14px; padding: 14px; text-align: center;
-    background: rgba(255,255,255,0.03); cursor: pointer; margin-bottom: 10px; transition: 0.15s;
+    border: 1.5px dashed rgba(139, 92, 246, 0.45); border-radius: 16px; padding: 18px 14px; text-align: center;
+    background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(59,130,246,0.05));
+    cursor: pointer; margin-bottom: 12px; transition: 0.16s;
   }
-  .upload-drop:active { transform: scale(0.98); border-color: var(--blue); }
-  .upload-drop-title { font-size: 12.5px; font-weight: 700; color: #fff; margin-bottom: 3px; }
-  .upload-drop-sub { font-size: 10.5px; color: var(--muted); }
-  .preview-box { margin-top: 8px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #000; display: none; }
-  .preview-box video, .preview-box img { width: 100%; max-height: 220px; object-fit: contain; display: block; margin: 0 auto; }
-  .file-info { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); padding: 6px 10px; background: #14141a; gap: 8px; }
+  .upload-drop:active { transform: scale(0.98); border-color: var(--purple); }
+  .upload-drop-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+  .upload-drop-sub { font-size: 11px; color: var(--muted); }
+  .preview-box { margin-top: 8px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-bright); background: #000; display: none; }
+  .preview-box video, .preview-box img { width: 100%; max-height: 230px; object-fit: contain; display: block; margin: 0 auto; }
+  .file-info { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); padding: 8px 12px; background: rgba(18,18,26,0.95); gap: 8px; }
 
+  /* FRAME PICKER */
   .frame-picker-box {
-    background: rgba(168, 85, 247, 0.08); border: 1.5px solid rgba(168, 85, 247, 0.4);
-    border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(18,18,26,0.85));
+    border: 1px solid rgba(139, 92, 246, 0.42);
+    border-radius: 16px; padding: 14px; margin-bottom: 12px;
   }
-  .frame-slider-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .frame-slider-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
   .frame-slider-row input[type=range] { flex: 1; accent-color: var(--purple); }
-  .frame-note { font-size: 10.5px; color: #d8b4fe; line-height: 1.4; margin-bottom: 8px; }
+  .frame-note { font-size: 11px; color: #ddd6fe; line-height: 1.45; }
 
-  .time-card { background: var(--bg-input); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 9px; cursor: pointer; }
-  .time-card.unlisted-active { border-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
-  .time-card.public-active { border-color: var(--green); background: rgba(16, 185, 129, 0.08); }
+  /* DUAL TIME CARDS */
+  .time-card { background: var(--bg-input); border: 1px solid var(--border-bright); border-radius: 16px; padding: 13px; margin-bottom: 10px; cursor: pointer; transition: 0.15s; }
+  .time-card.unlisted-active { border-color: rgba(245,158,11,0.5); background: linear-gradient(135deg, rgba(245, 158, 11, 0.10), rgba(10,10,15,0.85)); }
+  .time-card.public-active { border-color: rgba(16,185,129,0.5); background: linear-gradient(135deg, rgba(16, 185, 129, 0.10), rgba(10,10,15,0.85)); }
   .tc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .tc-title { font-size: 12.5px; font-weight: 700; color: #fff; }
   .tc-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
   .tc-val-box {
-    margin-top: 9px; padding: 10px 12px; border-radius: 10px;
-    background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+    margin-top: 9px; padding: 10px 12px; border-radius: 11px;
+    background: rgba(0,0,0,0.42); border: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
     font-size: 13px; font-weight: 700; color: #fff;
   }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-bottom: 10px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  /* GRIDS & TOGGLE CARDS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
   .sel-card {
-    background: var(--bg-input); border: 1.5px solid var(--border); border-radius: 12px;
-    padding: 10px 6px; text-align: center; cursor: pointer; font-size: 11.5px; font-weight: 700;
-    color: var(--muted); transition: 0.15s;
+    background: var(--bg-input); border: 1px solid var(--border-bright); border-radius: 14px;
+    padding: 11px 6px; text-align: center; cursor: pointer; font-size: 11.5px; font-weight: 700;
+    color: var(--muted); transition: 0.16s;
   }
-  .sel-card.active { border-color: var(--blue); background: var(--blue-soft); color: #93c5fd; }
-  .sel-card.short-active { border-color: var(--purple); background: var(--purple-soft); color: #e9d5ff; }
-  .sel-card.net-active { border-color: var(--green); background: var(--green-soft); color: #34d399; }
+  .sel-card.active { border-color: var(--blue); background: rgba(59,130,246,0.16); color: #bfdbfe; box-shadow: 0 4px 14px rgba(59,130,246,0.2); }
+  .sel-card.short-active { border-color: var(--purple); background: rgba(139,92,246,0.18); color: #ede9fe; box-shadow: 0 4px 14px rgba(139,92,246,0.22); }
+  .sel-card.net-active { border-color: var(--green); background: rgba(16,185,129,0.16); color: #a7f3d0; box-shadow: 0 4px 14px rgba(16,185,129,0.2); }
 
+  /* TABLE */
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 11.5px; min-width: 480px; }
-  th, td { padding: 8px 9px; text-align: left; border-bottom: 1px solid var(--border); }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-weight: 600; font-size: 10.5px; }
 
-  .dock-wrap { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: calc(100% - 16px); max-width: 504px; z-index: 50; }
-  .dock { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; background: rgba(18, 18, 24, 0.94); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 6px 4px; box-shadow: 0 12px 32px rgba(0,0,0,0.55); }
-  .dock-btn { background: transparent; border: none; color: var(--muted); border-radius: 12px; padding: 6px 2px; font-size: 9.5px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .dock-btn.active { background: rgba(255,255,255,0.12); color: #fff; }
+  /* 2027 FLOATING GLASS DOCK */
+  .dock-wrap { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 18px); max-width: 502px; z-index: 50; }
+  .dock {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+    background: rgba(14, 14, 22, 0.84);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 26px; padding: 7px 5px;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .dock-btn {
+    background: transparent; border: none; color: var(--muted); border-radius: 16px;
+    padding: 7px 2px; font-size: 9.5px; font-weight: 600; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; transition: 0.16s;
+  }
+  .dock-btn.active {
+    background: linear-gradient(135deg, rgba(139,92,246,0.28), rgba(59,130,246,0.22));
+    color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+  }
 
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(8px); display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 10px; }
+  /* MODALS */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(12px); display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 12px; }
   .modal-bg.open { display: flex; }
-  .modal { width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto; background: #14141a; border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; padding: 16px; }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .modal-title { font-size: 14px; font-weight: 800; }
+  .modal { width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; background: rgba(18,18,26,0.96); border: 1px solid var(--border-bright); border-radius: 24px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.75); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-title { font-size: 15px; font-weight: 800; }
 
-  .dt-quick-btn { padding: 7px 6px; font-size: 11px; border-radius: 9px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text); font-weight: 700; cursor: pointer; }
-  .dt-quick-btn:active { background: var(--purple-soft); border-color: var(--purple); }
+  .dt-quick-btn { padding: 8px 6px; font-size: 11px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text); font-weight: 700; cursor: pointer; }
   .color-row { display: flex; align-items: center; gap: 8px; }
-  .color-dot { width: 28px; height: 28px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); cursor: pointer; }
+  .color-dot { width: 28px; height: 28px; border-radius: 9px; border: 2px solid rgba(255,255,255,0.22); cursor: pointer; }
 
-  /* LIVE YOUTUBE PREVIEW */
-  .yt-feed-preview { background: #0f0f0f; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
-  .yt-feed-thumb { width: 100%; aspect-ratio: 16/9; background: #1c1c1e; object-fit: cover; display: block; }
-  .yt-feed-body { display: flex; gap: 10px; padding: 12px; }
-  .yt-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#ef4444,#a855f7); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
-  .yt-feed-title { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 4px; }
-  .yt-feed-meta { font-size: 11.5px; color: #aaa; }
+  /* LIVE YOUTUBE PREVIEW (VIDEO + THUMBNAIL) */
+  .yt-feed-preview { background: #0f0f12; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-bright); }
+  .yt-feed-media { width: 100%; aspect-ratio: 16/9; background: #000; object-fit: cover; display: block; }
+  .yt-feed-body { display: flex; gap: 11px; padding: 13px; }
+  .yt-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#ef4444,#8b5cf6); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; }
+  .yt-feed-title { font-size: 14.5px; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 4px; }
+  .yt-feed-meta { font-size: 11.5px; color: var(--muted); }
 
   .yt-short-preview {
-    width: 240px; aspect-ratio: 9/16; margin: 0 auto; border-radius: 18px; overflow: hidden;
-    position: relative; background: #000; border: 2px solid rgba(255,255,255,0.15);
+    width: 260px; aspect-ratio: 9/16; margin: 0 auto; border-radius: 22px; overflow: hidden;
+    position: relative; background: #000; border: 2px solid rgba(255,255,255,0.16);
+    box-shadow: 0 20px 45px rgba(0,0,0,0.65);
   }
-  .yt-short-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .yt-short-preview video, .yt-short-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .yt-short-overlay {
-    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 14px; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent 55%);
+    position: absolute; inset: 0; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 14px 52px 16px 14px;
+    background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.2) 38%, transparent 65%);
   }
   .yt-short-actions {
-    position: absolute; right: 10px; bottom: 68px; display: flex; flex-direction: column; gap: 12px;
-    align-items: center; font-size: 10px; color: #fff; font-weight: 700;
+    position: absolute; right: 10px; bottom: 72px; display: flex; flex-direction: column; gap: 14px;
+    align-items: center; font-size: 10px; color: #fff; font-weight: 700; pointer-events: none;
+    text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,0.8);
   }
 
-  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #18181b; border: 1px solid var(--green); color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 200; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: rgba(18,18,26,0.96); border: 1px solid var(--green); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 200; display: none; box-shadow: 0 12px 28px rgba(0,0,0,0.6); backdrop-filter: blur(16px); }
   .toast.show { display: block; }
-  canvas { display: block; margin: 8px auto 0; border-radius: 10px; border: 1px solid var(--border); max-width: 100%; height: auto; }
-  #aiCanvas.short-canvas { width: 210px; }
+  canvas { display: block; margin: 10px auto 0; border-radius: 12px; border: 1px solid var(--border-bright); max-width: 100%; height: auto; }
+  #aiCanvas.short-canvas { width: 215px; }
 </style>
 </head>
 <body>
@@ -230,7 +295,7 @@
 <div id="toast" class="toast">Saved!</div>
 
 <div class="app-shell">
-  <button id="installBtn" class="btn btn-blue btn-full" style="display:none;margin-bottom:12px" onclick="installPWA()">📲 Install App on Phone</button>
+  <button id="installBtn" class="btn btn-blue btn-full" style="display:none;margin-bottom:14px" onclick="installPWA()">📲 Install App on Phone</button>
 
   <!-- HOME TAB -->
   <section id="tab-home" class="tab-pane active">
@@ -251,15 +316,13 @@
     <div class="card">
       <div class="hero">
         <div class="hero-brand">
-          <div class="hero-icon">
-            <img src="icon.png" alt="YT" onerror="this.style.display='none'">
-          </div>
+          <div class="hero-icon"><img src="icon.png" alt="YT" onerror="this.style.display='none'"></div>
           <div>
-            <div class="hero-title">YT Auto-Scheduler Bot</div>
-            <div class="hero-sub">Cloud Drive & Termux Proxy Engine</div>
+            <div class="hero-title">YT Auto-Scheduler</div>
+            <div class="hero-sub">2027 Cloud & Termux Studio</div>
           </div>
         </div>
-        <span class="badge b-green">● Ready</span>
+        <span class="badge b-green">● Online</span>
       </div>
       <div class="quota-row"><span>YouTube API Daily Quota</span><span>6,400 / 10,000 units</span></div>
       <div class="quota-bar"><div class="quota-fill"></div></div>
@@ -271,7 +334,7 @@
         <div id="kpi-pending" class="kpi-num">0</div>
       </div>
       <div class="kpi-card" onclick="setFilter('UNLISTED_DONE')">
-        <div class="kpi-top"><span>Unlisted Done</span><span class="badge b-purple">👁</span></div>
+        <div class="kpi-top"><span>Unlisted</span><span class="badge b-purple">👁</span></div>
         <div id="kpi-unlisted" class="kpi-num">0</div>
       </div>
       <div class="kpi-card" onclick="setFilter('PUBLISHED')">
@@ -289,7 +352,7 @@
 
     <div class="terminal">
       <div class="term-head">
-        <span class="dot" style="background:#ef4444"></span>
+        <span class="dot" style="background:#f43f5e"></span>
         <span class="dot" style="background:#f59e0b"></span>
         <span class="dot" style="background:#10b981"></span>
         <span style="margin-left:4px">Live Termux Terminal</span>
@@ -306,21 +369,19 @@
         <button class="btn btn-purple btn-sm" onclick="openLivePreview()">👁 Live Preview</button>
       </div>
 
-      <!-- LONG VS SHORTS SELECTOR -->
       <label class="label">1. Video Format</label>
       <div class="grid-2">
         <div id="fmtLong" class="sel-card active" onclick="selectUploadFormat('LONG')">🎬 Long Video (16:9)</div>
         <div id="fmtShort" class="sel-card" onclick="selectUploadFormat('SHORT')">⚡ YT Short (9:16)</div>
       </div>
 
-      <!-- Video Upload Picker -->
-      <label class="label">2. Upload Video File (or paste Drive link below)</label>
+      <label class="label">2. Upload Video File</label>
       <input id="upVideoFileInput" type="file" accept="video/*" style="display:none" onchange="handleVideoSelect(event)">
       <div class="upload-drop" onclick="document.getElementById('upVideoFileInput').click()">
         <div class="upload-drop-title">🎬 Tap to Select Video from Phone</div>
         <div class="upload-drop-sub" id="upVideoSub">16:9 Long Video (.mp4 / .mov / .mkv)</div>
       </div>
-      <div id="videoPreviewBox" class="preview-box" style="margin-bottom:10px">
+      <div id="videoPreviewBox" class="preview-box" style="margin-bottom:12px">
         <video id="videoPreviewEl" controls playsinline onloadedmetadata="onVideoLoaded()"></video>
         <div class="file-info">
           <span id="videoFileName">video.mp4</span>
@@ -328,7 +389,6 @@
         </div>
       </div>
 
-      <!-- LONG VIDEO THUMBNAIL SECTION -->
       <div id="longThumbSection">
         <label class="label">3. Long Video Thumbnail (Custom Upload)</label>
         <input id="upThumbInput" type="file" accept="image/*" style="display:none" onchange="handleThumbSelect(event)">
@@ -338,14 +398,13 @@
         </div>
       </div>
 
-      <!-- SHORTS THUMBNAIL / EXACT FRAME SELECTOR SECTION -->
       <div id="shortThumbSection" class="frame-picker-box" style="display:none">
-        <div class="section-title" style="margin-bottom:4px;color:#e9d5ff">
+        <div class="section-title" style="margin-bottom:6px;color:#ede9fe">
           <span>3. Shorts Thumbnail Frame Selector</span>
           <span class="badge b-purple" id="frameTimeBadge">00:00</span>
         </div>
         <div class="frame-note">
-          YouTube Shorts mein custom upload ki jagah <b>video ka exact frame</b> thumbnail banta hai. Neeche slider se frame chuno ya apna reference Shorts thumbnail upload karo — app use lock kar dega.
+          Slider se video ka <b>exact frame</b> chuno aur Lock karo, ya apna reference Shorts thumbnail upload karo.
         </div>
         <div class="frame-slider-row">
           <span style="font-size:10.5px;color:#aaa">0s</span>
@@ -358,7 +417,7 @@
         </div>
       </div>
 
-      <div id="thumbPreviewBox" class="preview-box" style="margin-bottom:10px">
+      <div id="thumbPreviewBox" class="preview-box" style="margin-bottom:12px">
         <img id="thumbPreviewEl" alt="Thumbnail Preview">
         <div class="file-info">
           <span id="thumbFileName">thumbnail.png</span>
@@ -367,12 +426,12 @@
       </div>
 
       <div class="field"><label class="label">Select Channel</label><select id="upChannel" class="select" onchange="syncChannelNetwork()"></select></div>
-      <div class="field"><label class="label">Video Title</label><input id="upTitle" class="input" placeholder="e.g. Top 5 AI Tools 2026"></div>
+      <div class="field"><label class="label">Video Title</label><input id="upTitle" class="input" placeholder="e.g. Top 5 AI Tools 2027"></div>
       <div class="field"><label class="label">Description</label><textarea id="upDesc" class="textarea" placeholder="Video description..."></textarea></div>
       <div class="field"><label class="label">Tags (comma separated)</label><input id="upTags" class="input" placeholder="ai, tech, shorts, hindi"></div>
       <div class="field"><label class="label">Google Drive Link / Local Filename</label><input id="upFile" class="input" placeholder="https://drive.google.com/file/d/..."></div>
 
-      <label class="label">Dual-Time Scheduler (Tap card for Dark Time Picker)</label>
+      <label class="label">Dual-Time Scheduler</label>
       <input type="hidden" id="upUnlistedTime">
       <div class="time-card unlisted-active" onclick="openDarkTimePicker('upUnlistedTime', '1. Unlisted Upload Time')">
         <div class="tc-head">
@@ -399,8 +458,8 @@
 
       <label class="label" style="margin-top:6px">Upload Engine</label>
       <div class="grid-2">
-        <div id="engCloud" class="sel-card active" onclick="selectEngine('CLOUD')">☁️ Google Drive (Cloud)</div>
-        <div id="engTermux" class="sel-card" onclick="selectEngine('TERMUX')">📱 Termux (Local+Proxy)</div>
+        <div id="engCloud" class="sel-card active" onclick="selectEngine('CLOUD')">☁️ Google Drive</div>
+        <div id="engTermux" class="sel-card" onclick="selectEngine('TERMUX')">📱 Termux Proxy</div>
       </div>
 
       <label class="label">Network Route</label>
@@ -424,55 +483,59 @@
   <!-- AI TAB -->
   <section id="tab-ai" class="tab-pane">
     <div class="card">
-      <div class="section-title">AI API Keys (Saved Locally)</div>
-      <div class="field"><label class="label">Gemini API Key</label><input id="aiGeminiKey" type="password" class="input" placeholder="AIzaSy..."></div>
+      <div class="section-title">AI API Key (Gemini)</div>
+      <div class="field"><input id="aiGeminiKey" type="password" class="input" placeholder="AIzaSy..."></div>
       <button class="btn btn-ghost btn-sm" onclick="saveAiKeys()">Save API Key</button>
     </div>
 
     <div class="card">
       <div class="section-title">Title, Description & Tags Generator</div>
-      <div class="field"><label class="label">Video Topic / Idea</label><input id="aiTopic" class="input" placeholder="e.g. Best Free Video Editing App on Mobile"></div>
+      <div class="field"><input id="aiTopic" class="input" placeholder="Video topic / idea..."></div>
       <div class="grid-2">
         <select id="aiLang" class="select"><option value="Hinglish">Hinglish</option><option value="Hindi">Hindi</option><option value="English">English</option></select>
         <select id="aiFmt" class="select" onchange="setAiThumbMode(this.value)"><option value="LONG">16:9 Long Video</option><option value="SHORT">9:16 YT Short</option></select>
       </div>
-      <button class="btn btn-blue btn-full" style="margin-bottom:10px" onclick="generateAiCopy()">✨ Generate Title, Desc & Tags</button>
+      <button class="btn btn-blue btn-full" style="margin-bottom:10px" onclick="generateAiCopy()">✨ Generate Copy</button>
       <div class="field"><input id="aiOutTitle" class="input" placeholder="Generated Title"></div>
       <div class="field"><textarea id="aiOutDesc" class="textarea" placeholder="Generated Description"></textarea></div>
       <div class="field"><input id="aiOutTags" class="input" placeholder="Generated Tags"></div>
       <button class="btn btn-green btn-full" onclick="sendAiToUploader()">Send Copy to Uploader →</button>
     </div>
 
-    <!-- SEPARATE LONG & SHORTS AI THUMBNAIL STUDIO -->
+    <!-- AI THUMBNAIL STUDIO WITH REFERENCE PHOTO UPLOAD -->
     <div class="card">
-      <div class="section-title">AI Thumbnail Studio (Long & Shorts Alag)</div>
+      <div class="section-title">AI Thumbnail Studio (Long & Shorts)</div>
       <div class="grid-2">
         <div id="aiModeLong" class="sel-card active" onclick="setAiThumbMode('LONG')">🎬 Long (16:9)</div>
         <div id="aiModeShort" class="sel-card" onclick="setAiThumbMode('SHORT')">⚡ Shorts (9:16)</div>
       </div>
 
-      <div class="field">
-        <label class="label">AI Thumbnail Prompt (kya dikhana hai thumbnail mein)</label>
-        <input id="aiThumbPrompt" class="input" placeholder="e.g. Shocked boy holding phone, glowing neon AI robots">
+      <!-- NEW: Dedicated Photo Upload Box so AI knows which photo to edit -->
+      <input id="aiBgFile" type="file" accept="image/*" style="display:none" onchange="loadThumbBg(event)">
+      <div class="upload-drop" onclick="document.getElementById('aiBgFile').click()" style="padding:14px">
+        <div class="upload-drop-title" id="aiPhotoStatus">🖼️ Tap to Upload Thumbnail Photo to Edit</div>
+        <div class="upload-drop-sub">Upload apni photo jismein AI changes karega</div>
       </div>
-      <button class="btn btn-purple btn-full" style="margin-bottom:10px" onclick="generateAiThumbnail()">🤖 Generate AI Thumbnail</button>
+
+      <div class="field">
+        <label class="label">AI Edit Prompt (kya change karna hai)</label>
+        <input id="aiThumbPrompt" class="input" placeholder="e.g. Glow outline, bold red badge, dramatic dark bg">
+      </div>
+      <button class="btn btn-purple btn-full" style="margin-bottom:12px" onclick="generateAiThumbnail()">🤖 Apply AI Thumbnail Style</button>
 
       <div class="field"><label class="label">Main Headline Text</label><input id="thumbText" class="input" value="TOP 5 AI TOOLS" oninput="drawThumb()"></div>
       <div class="grid-2">
         <div class="field" style="margin:0"><label class="label">Badge / Subtext</label><input id="thumbSub" class="input" value="100% FREE" oninput="drawThumb()"></div>
-        <div class="field" style="margin:0"><label class="label">Size (<span id="thumbSizeVal">48</span>px)</label><input id="thumbSize" type="range" min="24" max="76" value="48" style="width:100%;margin-top:8px" oninput="document.getElementById('thumbSizeVal').textContent=this.value;drawThumb()"></div>
+        <div class="field" style="margin:0"><label class="label">Size (<span id="thumbSizeVal">42</span>px)</label><input id="thumbSize" type="range" min="22" max="74" value="42" style="width:100%;margin-top:8px" oninput="document.getElementById('thumbSizeVal').textContent=this.value;drawThumb()"></div>
       </div>
       <div class="field">
-        <label class="label">Theme / Custom Bg Photo</label>
-        <div class="color-row" style="justify-content:space-between">
-          <div class="color-row">
-            <div class="color-dot" style="background:linear-gradient(135deg,#0f172a,#581c87)" onclick="setThumbTheme('#0f172a','#581c87')"></div>
-            <div class="color-dot" style="background:linear-gradient(135deg,#1f0606,#b91c1c)" onclick="setThumbTheme('#1f0606','#b91c1c')"></div>
-            <div class="color-dot" style="background:linear-gradient(135deg,#042f2e,#0f766e)" onclick="setThumbTheme('#042f2e','#0f766e')"></div>
-            <div class="color-dot" style="background:linear-gradient(135deg,#172554,#2563eb)" onclick="setThumbTheme('#172554','#2563eb')"></div>
-          </div>
-          <input id="aiBgFile" type="file" accept="image/*" style="display:none" onchange="loadThumbBg(event)">
-          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('aiBgFile').click()">+ Bg Photo</button>
+        <label class="label">Quick Color Themes</label>
+        <div class="color-row">
+          <div class="color-dot" style="background:linear-gradient(135deg,#0f172a,#7c3aed)" onclick="setThumbTheme('#0f172a','#7c3aed')"></div>
+          <div class="color-dot" style="background:linear-gradient(135deg,#1f0606,#dc2626)" onclick="setThumbTheme('#1f0606','#dc2626')"></div>
+          <div class="color-dot" style="background:linear-gradient(135deg,#042f2e,#0d9488)" onclick="setThumbTheme('#042f2e','#0d9488')"></div>
+          <div class="color-dot" style="background:linear-gradient(135deg,#172554,#2563eb)" onclick="setThumbTheme('#172554','#2563eb')"></div>
+          <button class="btn btn-red btn-sm" style="margin-left:auto" onclick="clearThumbBg()">Clear Photo</button>
         </div>
       </div>
       <div class="grid-2" style="margin-bottom:6px">
@@ -513,7 +576,7 @@
     <div id="proxyList"></div>
   </section>
 
-  <!-- SETTINGS TAB -->
+  <!-- SETTINGS TAB WITH BACKUP DOWNLOAD & UPLOAD -->
   <section id="tab-settings" class="tab-pane">
     <div class="card">
       <div class="section-title">Google & Termux Connections</div>
@@ -521,13 +584,25 @@
       <div class="field"><label class="label">Google Sheet URL / ID</label><input id="setSheetUrl" class="input" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
       <div class="field"><label class="label">Google Drive Folder URL / ID</label><input id="setDriveUrl" class="input" placeholder="https://drive.google.com/drive/folders/..."></div>
       <div class="field"><label class="label">Termux Server URL (Optional)</label><input id="setTermuxUrl" class="input" placeholder="http://127.0.0.1:5000"></div>
-      <button class="btn btn-green btn-full" style="margin-bottom:8px" onclick="saveSettings()">Save Settings</button>
+      <button class="btn btn-green btn-full" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">💾 Backup & Restore Data (Save / Upload)</div>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:12px;line-height:1.45">
+        Apne saare Channels, API keys, Proxies, aur Scheduled Videos ki backup file download karo ya purani backup file upload karke restore karo.
+      </p>
+      <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+      <div class="grid-2" style="margin-bottom:10px">
+        <button class="btn btn-blue btn-full" onclick="exportBackup()">⬇ Download Backup</button>
+        <button class="btn btn-purple btn-full" onclick="document.getElementById('importBackupInput').click()">⬆ Upload Backup</button>
+      </div>
       <button class="btn btn-red btn-full" onclick="resetAll()">Reset All Demo Data</button>
     </div>
   </section>
 </div>
 
-<!-- BOTTOM DOCK -->
+<!-- 2027 FLOATING GLASS DOCK -->
 <div class="dock-wrap">
   <nav class="dock">
     <button class="dock-btn active" data-tab="home" onclick="switchTab('home', this)">
@@ -565,7 +640,7 @@
   </div>
 </div>
 
-<!-- CUSTOM DARK DATE & TIME PICKER MODAL -->
+<!-- DARK DATE & TIME PICKER -->
 <div id="dtPickerModal" class="modal-bg">
   <div class="modal">
     <div class="modal-head">
@@ -578,18 +653,13 @@
       <button class="dt-quick-btn" onclick="applyQuickTime(60)">+1 hr</button>
       <button class="dt-quick-btn" onclick="applyQuickTime(1440)">Tomorrow</button>
     </div>
-    <div class="field">
-      <label class="label">Select Date</label>
-      <input id="dtDate" type="date" class="input">
-    </div>
+    <div class="field"><label class="label">Select Date</label><input id="dtDate" type="date" class="input"></div>
     <div class="grid-3">
       <div class="field" style="margin:0"><label class="label">Hour</label><select id="dtHour" class="select"></select></div>
       <div class="field" style="margin:0"><label class="label">Minute</label><select id="dtMin" class="select"></select></div>
-      <div class="field" style="margin:0"><label class="label">AM / PM</label>
-        <select id="dtAmPm" class="select"><option value="AM">AM</option><option value="PM">PM</option></select>
-      </div>
+      <div class="field" style="margin:0"><label class="label">AM / PM</label><select id="dtAmPm" class="select"><option value="AM">AM</option><option value="PM">PM</option></select></div>
     </div>
-    <div class="grid-2" style="margin-top:12px;margin-bottom:0">
+    <div class="grid-2" style="margin-top:14px;margin-bottom:0">
       <button class="btn btn-ghost btn-full" onclick="closeModal('dtPickerModal')">Cancel</button>
       <button class="btn btn-green btn-full" onclick="confirmDarkTimePicker()">✓ Set Time</button>
     </div>
@@ -605,16 +675,8 @@
     <div class="field"><label class="label">Description</label><textarea id="evDesc" class="textarea"></textarea></div>
     <div class="field"><label class="label">Tags</label><input id="evTags" class="input"></div>
     <div class="grid-2">
-      <div>
-        <label class="label">Unlisted Time</label>
-        <input type="hidden" id="evUnlisted">
-        <button class="btn btn-ghost btn-full btn-sm" onclick="openDarkTimePicker('evUnlisted', 'Edit Unlisted Time')"><span id="evUnlistedDisp">Set</span></button>
-      </div>
-      <div>
-        <label class="label">Public Time</label>
-        <input type="hidden" id="evPublic">
-        <button class="btn btn-ghost btn-full btn-sm" onclick="openDarkTimePicker('evPublic', 'Edit Public Time')"><span id="evPublicDisp">Set</span></button>
-      </div>
+      <div><label class="label">Unlisted Time</label><input type="hidden" id="evUnlisted"><button class="btn btn-ghost btn-full btn-sm" onclick="openDarkTimePicker('evUnlisted', 'Edit Unlisted Time')"><span id="evUnlistedDisp">Set</span></button></div>
+      <div><label class="label">Public Time</label><input type="hidden" id="evPublic"><button class="btn btn-ghost btn-full btn-sm" onclick="openDarkTimePicker('evPublic', 'Edit Public Time')"><span id="evPublicDisp">Set</span></button></div>
     </div>
     <div class="grid-2">
       <select id="evEngine" class="select"><option value="CLOUD">Cloud (Drive)</option><option value="TERMUX">Termux (Proxy)</option></select>
@@ -648,7 +710,7 @@
 </div>
 
 <script>
-const KEY = 'yt_auto_scheduler_pro_v5';
+const KEY = 'yt_auto_scheduler_pro_2027';
 const defaultTime = (m) => {
   const d = new Date(Date.now() + m * 60000);
   const p = n => String(n).padStart(2, '0');
@@ -661,26 +723,26 @@ const DEFAULT_DATA = {
   proxies: [{ id: 'px1', label: 'India 4G Proxy', host: '103.21.44.12', port: '8080', user: 'user01', pass: 'pass123', active: true }],
   channels: [
     { id: 'ch1', name: 'Tech Ki Duniya', handle: '@techkiduniya', subs: '12.4K', net: 'PROXY', proxyId: 'px1', clientId: '1234-tech.apps.googleusercontent.com', secret: 'GOCSPX-demo1', token: '1//0gdemo1' },
-    { id: 'ch2', name: 'Daily Shorts Hub', handle: '@dailyshortshub', subs: '8.1K', net: 'WIFI', proxyId: '', clientId: '', secret: '', token: '' },
-    { id: 'ch3', name: 'Fact & Story Hindi', handle: '@factstoryhindi', subs: '4.5K', net: 'MOBILE', proxyId: '', clientId: '5678-fact.apps.googleusercontent.com', secret: 'GOCSPX-demo3', token: '' }
+    { id: 'ch2', name: 'Daily Shorts Hub', handle: '@dailyshortshub', subs: '8.1K', net: 'WIFI', proxyId: '', clientId: '', secret: '', token: '' }
   ],
   videos: [
-    { id: 'v1', channelId: 'ch1', format: 'LONG', title: 'Top 5 Free AI Video Apps 2026', desc: 'Mobile editing guide', tags: 'ai,hindi,tech', unlistedTime: defaultTime(60), publicTime: defaultTime(90), engine: 'TERMUX', network: 'PROXY', proxyId: 'px1', status: 'PENDING', thumbData: '', frameSec: '' },
+    { id: 'v1', channelId: 'ch1', format: 'LONG', title: 'Top 5 Free AI Video Apps 2027', desc: 'Mobile editing guide', tags: 'ai,hindi,tech', unlistedTime: defaultTime(60), publicTime: defaultTime(90), engine: 'TERMUX', network: 'PROXY', proxyId: 'px1', status: 'PENDING', thumbData: '', frameSec: '' },
     { id: 'v2', channelId: 'ch2', format: 'SHORT', title: 'Amazing Space Fact #42', desc: 'Daily short video', tags: 'shorts,space', unlistedTime: defaultTime(-30), publicTime: defaultTime(30), engine: 'CLOUD', network: 'WIFI', proxyId: '', status: 'UNLISTED_DONE', thumbData: '', frameSec: '00:03' }
   ],
-  logs: ['[System] Ready. Long/Shorts dual uploader loaded.']
+  logs: ['[System] 2027 Pro UI ready.']
 };
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || clone(DEFAULT_DATA);
 let currentVideoFile = null;
+let currentVideoUrl = '';
 let currentThumbData = '';
 let lockedFrameSec = '';
 let dtTargetId = '';
-let thumbColors = ['#0f172a', '#581c87'];
+let thumbColors = ['#0f172a', '#7c3aed'];
 let thumbBgImg = null;
 
 function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
 function log(msg) { db.logs.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`); db.logs = db.logs.slice(0, 30); renderLogs(); save(); }
-function toast(msg) { const e = document.getElementById('toast'); e.textContent = msg; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2200); }
+function toast(msg) { const e = document.getElementById('toast'); e.textContent = msg; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2300); }
 function switchTab(tab, btn) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
@@ -688,7 +750,11 @@ function switchTab(tab, btn) {
   (btn || document.querySelector(`.dock-btn[data-tab="${tab}"]`))?.classList.add('active');
   renderAll();
 }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModal(id) {
+  const m = document.getElementById(id);
+  m.classList.remove('open');
+  if (id === 'previewModal') document.getElementById('previewModalBody').innerHTML = '';
+}
 function toggleTermux(state) { db.termuxRunning = state; log(state ? 'Termux bot STARTED' : 'Termux bot STOPPED'); toast(state ? 'Termux Bot Started' : 'Termux Bot Stopped'); renderAll(); }
 function setFilter(f) { db.filter = f; save(); renderHome(); }
 function retryVideo(id) { const v = db.videos.find(x => x.id === id); if (v) { v.status = 'PENDING'; log(`Retrying "${v.title}"`); toast('Video re-queued'); save(); renderHome(); } }
@@ -697,7 +763,7 @@ function getChName(id) { return db.channels.find(c => c.id === id)?.name || 'Cha
 function fmtTime(val) { if (!val) return '-'; const d = new Date(val); if (isNaN(d)) return '-'; return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · ' + d.toLocaleDateString([], { day: 'numeric', month: 'short' }); }
 function fmtSec(sec) { const s = Math.max(0, Math.floor(sec || 0)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
-/* LONG VS SHORTS UPLOAD FORMAT */
+/* FORMAT & VIDEO HANDLERS */
 function selectUploadFormat(fmt) {
   db.uploadFormat = fmt;
   document.getElementById('fmtLong').className = 'sel-card' + (fmt === 'LONG' ? ' active' : '');
@@ -707,38 +773,32 @@ function selectUploadFormat(fmt) {
   document.getElementById('upVideoSub').textContent = fmt === 'SHORT' ? '9:16 Vertical Short (≤ 60s–180s)' : '16:9 Long Video (.mp4 / .mov / .mkv)';
   save();
 }
+function goToAiThumb(fmt) { setAiThumbMode(fmt); switchTab('ai'); }
 
-function goToAiThumb(fmt) {
-  setAiThumbMode(fmt);
-  switchTab('ai');
-}
-
-/* VIDEO & THUMBNAIL / FRAME HANDLERS */
 function handleVideoSelect(e) {
   const f = e.target.files[0]; if (!f) return;
   currentVideoFile = f;
+  if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
+  currentVideoUrl = URL.createObjectURL(f);
   const v = document.getElementById('videoPreviewEl');
-  v.src = URL.createObjectURL(f);
+  v.src = currentVideoUrl;
   document.getElementById('videoFileName').textContent = `${f.name} (${(f.size / (1024*1024)).toFixed(1)} MB)`;
   document.getElementById('videoPreviewBox').style.display = 'block';
   if (!document.getElementById('upFile').value) document.getElementById('upFile').value = f.name;
-  toast('Video selected!');
+  toast('Video loaded! Ready for preview');
 }
 function onVideoLoaded() {
   const v = document.getElementById('videoPreviewEl');
   const dur = isFinite(v.duration) ? v.duration : 60;
   const sl = document.getElementById('frameSlider');
-  sl.max = dur.toFixed(1);
-  sl.value = 0;
+  sl.max = dur.toFixed(1); sl.value = 0;
   document.getElementById('frameMaxLabel').textContent = fmtSec(dur);
   document.getElementById('frameTimeBadge').textContent = '00:00';
 }
 function seekVideoFrame(sec) {
   const v = document.getElementById('videoPreviewEl');
   document.getElementById('frameTimeBadge').textContent = fmtSec(sec);
-  if (v.src && isFinite(v.duration)) {
-    try { v.currentTime = parseFloat(sec); } catch(err) {}
-  }
+  if (v.src && isFinite(v.duration)) { try { v.currentTime = parseFloat(sec); } catch(err) {} }
 }
 function captureExactFrame() {
   const v = document.getElementById('videoPreviewEl');
@@ -760,6 +820,7 @@ function captureExactFrame() {
 function clearVideoFile(e) {
   e.stopPropagation();
   currentVideoFile = null;
+  if (currentVideoUrl) { URL.revokeObjectURL(currentVideoUrl); currentVideoUrl = ''; }
   document.getElementById('upVideoFileInput').value = '';
   document.getElementById('videoPreviewBox').style.display = 'none';
 }
@@ -782,31 +843,40 @@ function clearThumbFile(e) {
   document.getElementById('thumbPreviewBox').style.display = 'none';
 }
 
-/* LIVE YOUTUBE PREVIEW MODAL */
+/* FIXED LIVE PREVIEW — SHOWS REAL UPLOADED VIDEO OR THUMBNAIL */
 function openLivePreview() {
   const fmt = db.uploadFormat || 'LONG';
-  const title = document.getElementById('upTitle').value.trim() || 'Your Awesome Video Title Here';
+  const title = document.getElementById('upTitle').value.trim() || 'Your Awesome Video Title';
   const chId = document.getElementById('upChannel').value;
   const ch = db.channels.find(c => c.id === chId) || { name: 'Your Channel', handle: '@channel' };
+  const hasVideo = Boolean(currentVideoUrl);
   const thumb = currentThumbData || document.getElementById('aiCanvas').toDataURL('image/png');
-  document.getElementById('previewModalTitle').textContent = fmt === 'SHORT' ? 'YouTube Shorts Preview (9:16)' : 'YouTube Feed Preview (16:9)';
+  document.getElementById('previewModalTitle').textContent = fmt === 'SHORT' ? 'Shorts Live Preview (9:16)' : 'YouTube Feed Preview (16:9)';
+
   if (fmt === 'SHORT') {
+    const mediaHtml = hasVideo
+      ? `<video src="${currentVideoUrl}" controls autoplay playsinline loop></video>`
+      : `<img src="${thumb}" alt="Short Preview">`;
     document.getElementById('previewModalBody').innerHTML = `
       <div class="yt-short-preview">
-        <img src="${thumb}" alt="Short Preview">
+        ${mediaHtml}
         <div class="yt-short-actions">
           <div>👍<br>12K</div><div>💬<br>410</div><div>↗<br>Share</div>
         </div>
         <div class="yt-short-overlay">
-          <div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:4px">${ch.handle} <span style="background:#fff;color:#000;padding:2px 8px;border-radius:99px;font-size:10px;margin-left:4px">Subscribe</span></div>
+          <div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:5px">${ch.handle} <span style="background:#fff;color:#000;padding:2px 8px;border-radius:99px;font-size:10px;margin-left:4px">Subscribe</span></div>
           <div style="font-size:12.5px;color:#fff;line-height:1.3">${title}</div>
-          ${lockedFrameSec ? `<div style="font-size:10px;color:#d8b4fe;margin-top:4px">📸 Frame @ ${lockedFrameSec}</div>` : ''}
+          ${lockedFrameSec ? `<div style="font-size:10px;color:#c4b5fd;margin-top:4px">📸 Frame @ ${lockedFrameSec}</div>` : ''}
         </div>
-      </div>`;
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px">${hasVideo ? 'Aapki asli selected video play ho rahi hai ✓' : 'Video select karo to yahan live play hogi'}</div>`;
   } else {
+    const mediaHtml = hasVideo
+      ? `<video class="yt-feed-media" src="${currentVideoUrl}" poster="${currentThumbData || ''}" controls playsinline></video>`
+      : `<img class="yt-feed-media" src="${thumb}" alt="Long Preview">`;
     document.getElementById('previewModalBody').innerHTML = `
       <div class="yt-feed-preview">
-        <img class="yt-feed-thumb" src="${thumb}" alt="Long Preview">
+        ${mediaHtml}
         <div class="yt-feed-body">
           <div class="yt-avatar">${(ch.name||'Y')[0].toUpperCase()}</div>
           <div>
@@ -819,7 +889,7 @@ function openLivePreview() {
   document.getElementById('previewModal').classList.add('open');
 }
 
-/* CUSTOM DARK DATE & TIME PICKER */
+/* DARK DATE & TIME PICKER */
 (function initDtSelects() {
   const h = document.getElementById('dtHour'), m = document.getElementById('dtMin');
   for (let i = 1; i <= 12; i++) h.innerHTML += `<option value="${i}">${String(i).padStart(2,'0')}</option>`;
@@ -871,14 +941,8 @@ function updateTimeBadges() {
   document.getElementById('upUnlistedDisplay').textContent = fmtTime(uVal);
   document.getElementById('upPublicDisplay').textContent = fmtTime(pVal);
   const u = new Date(uVal), p = new Date(pVal);
-  if (!isNaN(u)) {
-    const d = Math.round((u - Date.now()) / 60000);
-    document.getElementById('unlistedCountdown').textContent = d > 0 ? `in ${Math.floor(d/60)}h ${d%60}m` : 'Now';
-  }
-  if (!isNaN(u) && !isNaN(p)) {
-    const g = Math.round((p - u) / 60000);
-    document.getElementById('publicGapBadge').textContent = g >= 0 ? `+${g}m after` : 'Check time';
-  }
+  if (!isNaN(u)) { const d = Math.round((u - Date.now()) / 60000); document.getElementById('unlistedCountdown').textContent = d > 0 ? `in ${Math.floor(d/60)}h ${d%60}m` : 'Now'; }
+  if (!isNaN(u) && !isNaN(p)) { const g = Math.round((p - u) / 60000); document.getElementById('publicGapBadge').textContent = g >= 0 ? `+${g}m after` : 'Check time'; }
 }
 
 /* HOME */
@@ -898,7 +962,7 @@ function renderHome() {
   document.getElementById('videoList').innerHTML = list.length ? list.map(v => {
     const [cls, txt] = bm[v.status] || ['b-blue', v.status];
     const isShort = v.format === 'SHORT';
-    return `<div class="v-card"><div class="v-head"><div style="display:flex;gap:8px;align-items:center;min-width:0">${v.thumbData?`<img class="v-thumb-mini ${isShort?'short':''}" src="${v.thumbData}" alt="">`:''}<div class="v-title">${v.title}</div></div><span class="badge ${cls}">${txt}</span></div><div class="v-meta"><span class="badge ${isShort?'b-purple':'b-blue'}">${isShort?'⚡ Short':'🎬 Long'}</span><span class="badge b-blue">${getChName(v.channelId)}</span><span class="badge b-green">${v.network}</span>${v.frameSec?`<span class="badge b-purple">Frame ${v.frameSec}</span>`:''}</div><div class="v-times"><span>Unlisted: <b>${fmtTime(v.unlistedTime)}</b></span><span>Public: <b>${fmtTime(v.publicTime)}</b></span></div><div class="v-actions">${v.status==='ERROR'?`<button class="btn btn-amber btn-sm" onclick="retryVideo('${v.id}')">↻ Retry</button>`:''}<button class="btn btn-ghost btn-sm" onclick="openEditVideo('${v.id}')">✎ Edit</button></div></div>`;
+    return `<div class="v-card"><div class="v-head"><div style="display:flex;gap:10px;align-items:center;min-width:0">${v.thumbData?`<img class="v-thumb-mini ${isShort?'short':''}" src="${v.thumbData}" alt="">`:''}<div class="v-title">${v.title}</div></div><span class="badge ${cls}">${txt}</span></div><div class="v-meta"><span class="badge ${isShort?'b-purple':'b-blue'}">${isShort?'⚡ Short':'🎬 Long'}</span><span class="badge b-blue">${getChName(v.channelId)}</span><span class="badge b-green">${v.network}</span>${v.frameSec?`<span class="badge b-purple">Frame ${v.frameSec}</span>`:''}</div><div class="v-times"><span>Unlisted: <b>${fmtTime(v.unlistedTime)}</b></span><span>Public: <b>${fmtTime(v.publicTime)}</b></span></div><div class="v-actions">${v.status==='ERROR'?`<button class="btn btn-amber btn-sm" onclick="retryVideo('${v.id}')">↻ Retry</button>`:''}<button class="btn btn-ghost btn-sm" onclick="openEditVideo('${v.id}')">✎ Edit</button></div></div>`;
   }).join('') : `<div class="card" style="text-align:center;color:var(--muted);font-size:12px">No videos in this filter.</div>`;
   renderLogs();
 }
@@ -910,63 +974,44 @@ function syncChannelNetwork() { const ch = db.channels.find(c => c.id === docume
 function scheduleVideo() {
   const title = document.getElementById('upTitle').value.trim(); if (!title) return toast('Enter Video Title');
   db.videos.unshift({
-    id: 'v' + Date.now(),
-    channelId: document.getElementById('upChannel').value,
-    format: db.uploadFormat || 'LONG',
-    title,
-    desc: document.getElementById('upDesc').value,
-    tags: document.getElementById('upTags').value,
+    id: 'v' + Date.now(), channelId: document.getElementById('upChannel').value, format: db.uploadFormat || 'LONG',
+    title, desc: document.getElementById('upDesc').value, tags: document.getElementById('upTags').value,
     file: document.getElementById('upFile').value || (currentVideoFile ? currentVideoFile.name : ''),
-    unlistedTime: document.getElementById('upUnlistedTime').value,
-    publicTime: document.getElementById('upPublicTime').value,
-    engine: db.selectedEngine,
-    network: db.selectedNetwork,
+    unlistedTime: document.getElementById('upUnlistedTime').value, publicTime: document.getElementById('upPublicTime').value,
+    engine: db.selectedEngine, network: db.selectedNetwork,
     proxyId: db.selectedNetwork === 'PROXY' ? document.getElementById('upProxySelect').value : '',
-    status: 'PENDING',
-    thumbData: currentThumbData,
-    frameSec: db.uploadFormat === 'SHORT' ? lockedFrameSec : ''
+    status: 'PENDING', thumbData: currentThumbData, frameSec: db.uploadFormat === 'SHORT' ? lockedFrameSec : ''
   });
   log(`Scheduled [${db.uploadFormat}] "${title}"`);
-  document.getElementById('upTitle').value = '';
-  toast('Video Scheduled!');
-  switchTab('home');
+  document.getElementById('upTitle').value = ''; toast('Video Scheduled!'); switchTab('home');
 }
 
 function openEditVideo(id) {
   const v = db.videos.find(x => x.id === id); if (!v) return;
-  document.getElementById('evId').value = v.id;
-  document.getElementById('evTitle').value = v.title;
-  document.getElementById('evDesc').value = v.desc || '';
-  document.getElementById('evTags').value = v.tags || '';
-  document.getElementById('evUnlisted').value = v.unlistedTime || '';
-  document.getElementById('evPublic').value = v.publicTime || '';
-  document.getElementById('evUnlistedDisp').textContent = fmtTime(v.unlistedTime);
-  document.getElementById('evPublicDisp').textContent = fmtTime(v.publicTime);
-  document.getElementById('evEngine').value = v.engine || 'CLOUD';
-  document.getElementById('evNetwork').value = v.network || 'MOBILE';
+  document.getElementById('evId').value = v.id; document.getElementById('evTitle').value = v.title;
+  document.getElementById('evDesc').value = v.desc || ''; document.getElementById('evTags').value = v.tags || '';
+  document.getElementById('evUnlisted').value = v.unlistedTime || ''; document.getElementById('evPublic').value = v.publicTime || '';
+  document.getElementById('evUnlistedDisp').textContent = fmtTime(v.unlistedTime); document.getElementById('evPublicDisp').textContent = fmtTime(v.publicTime);
+  document.getElementById('evEngine').value = v.engine || 'CLOUD'; document.getElementById('evNetwork').value = v.network || 'MOBILE';
   document.getElementById('editVideoModal').classList.add('open');
 }
 function saveVideoEdit() {
   const v = db.videos.find(x => x.id === document.getElementById('evId').value); if (!v) return;
-  v.title = document.getElementById('evTitle').value;
-  v.desc = document.getElementById('evDesc').value;
-  v.tags = document.getElementById('evTags').value;
-  v.unlistedTime = document.getElementById('evUnlisted').value;
-  v.publicTime = document.getElementById('evPublic').value;
-  v.engine = document.getElementById('evEngine').value;
-  v.network = document.getElementById('evNetwork').value;
+  v.title = document.getElementById('evTitle').value; v.desc = document.getElementById('evDesc').value; v.tags = document.getElementById('evTags').value;
+  v.unlistedTime = document.getElementById('evUnlisted').value; v.publicTime = document.getElementById('evPublic').value;
+  v.engine = document.getElementById('evEngine').value; v.network = document.getElementById('evNetwork').value;
   save(); closeModal('editVideoModal'); toast('Video Updated'); renderAll();
 }
 
-/* AI & SEPARATE LONG/SHORTS THUMBNAIL STUDIO */
+/* AI STUDIO */
 function saveAiKeys() { db.settings.geminiKey = document.getElementById('aiGeminiKey').value.trim(); save(); toast('AI Key Saved'); }
 function generateAiCopy() {
-  const topic = document.getElementById('aiTopic').value.trim() || 'Best Mobile AI Tools 2026';
+  const topic = document.getElementById('aiTopic').value.trim() || 'Best Mobile AI Tools 2027';
   const lang = document.getElementById('aiLang').value;
   const fmt = document.getElementById('aiFmt').value;
   document.getElementById('aiOutTitle').value = fmt === 'SHORT' ? `${topic} #shorts (${lang})` : `${topic} | Full Guide (${lang})`;
   document.getElementById('aiOutDesc').value = `Is video mein ${topic} ke baare mein step-by-step bataya hai.`;
-  document.getElementById('aiOutTags').value = `${topic.toLowerCase().replace(/\s+/g,',')},${fmt==='SHORT'?'shorts,':''}2026,hindi,tech`;
+  document.getElementById('aiOutTags').value = `${topic.toLowerCase().replace(/\s+/g,',')},${fmt==='SHORT'?'shorts,':''}2027,hindi,tech`;
   toast('AI Copy Generated');
 }
 function sendAiToUploader() {
@@ -976,87 +1021,92 @@ function sendAiToUploader() {
   document.getElementById('upTags').value = document.getElementById('aiOutTags').value;
   toast('Sent to Uploader'); switchTab('upload');
 }
-
 function setAiThumbMode(mode) {
   db.aiThumbMode = mode;
   document.getElementById('aiFmt').value = mode;
   document.getElementById('aiModeLong').className = 'sel-card' + (mode === 'LONG' ? ' active' : '');
   document.getElementById('aiModeShort').className = 'sel-card' + (mode === 'SHORT' ? ' short-active' : '');
   const c = document.getElementById('aiCanvas');
-  if (mode === 'SHORT') {
-    c.width = 360; c.height = 640; c.classList.add('short-canvas');
-  } else {
-    c.width = 640; c.height = 360; c.classList.remove('short-canvas');
-  }
+  if (mode === 'SHORT') { c.width = 360; c.height = 640; c.classList.add('short-canvas'); }
+  else { c.width = 640; c.height = 360; c.classList.remove('short-canvas'); }
   drawThumb();
 }
 function generateAiThumbnail() {
   const prompt = document.getElementById('aiThumbPrompt').value.trim();
   const palettes = [['#0f172a','#7c3aed'], ['#1e1b4b','#db2777'], ['#042f2e','#0d9488'], ['#2e1065','#ea580c']];
   thumbColors = palettes[Math.floor(Math.random() * palettes.length)];
-  thumbBgImg = null;
-  if (prompt) document.getElementById('thumbText').value = prompt.split(',')[0].slice(0, 26).toUpperCase();
+  if (prompt) document.getElementById('thumbText').value = prompt.split(',')[0].slice(0, 22).toUpperCase();
   drawThumb();
-  toast(db.aiThumbMode === 'SHORT' ? 'AI Shorts Thumbnail Ready!' : 'AI Long Thumbnail Ready!');
+  toast(thumbBgImg ? 'AI style applied on your photo!' : 'AI Thumbnail Generated!');
 }
-function setThumbTheme(c1, c2) { thumbColors = [c1, c2]; thumbBgImg = null; drawThumb(); }
+function setThumbTheme(c1, c2) { thumbColors = [c1, c2]; drawThumb(); }
 function loadThumbBg(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = (ev) => {
     const img = new Image();
-    img.onload = () => { thumbBgImg = img; drawThumb(); };
+    img.onload = () => {
+      thumbBgImg = img;
+      document.getElementById('aiPhotoStatus').textContent = `✓ Photo Loaded: ${f.name}`;
+      drawThumb();
+      toast('Photo uploaded to AI Studio!');
+    };
     img.src = ev.target.result;
   };
   r.readAsDataURL(f);
 }
+function clearThumbBg() {
+  thumbBgImg = null;
+  document.getElementById('aiBgFile').value = '';
+  document.getElementById('aiPhotoStatus').textContent = '🖼️ Tap to Upload Thumbnail Photo to Edit';
+  drawThumb();
+}
 function drawThumb() {
   const c = document.getElementById('aiCanvas'), ctx = c.getContext('2d');
   if (thumbBgImg) {
-    ctx.drawImage(thumbBgImg, 0, 0, c.width, c.height);
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.fillRect(0, 0, c.width, c.height);
+    const ir = thumbBgImg.width / thumbBgImg.height, cr = c.width / c.height;
+    let sw, sh, sx, sy;
+    if (ir > cr) { sh = thumbBgImg.height; sw = sh * cr; sx = (thumbBgImg.width - sw)/2; sy = 0; }
+    else { sw = thumbBgImg.width; sh = sw / cr; sx = 0; sy = (thumbBgImg.height - sh)/2; }
+    ctx.drawImage(thumbBgImg, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    const ov = ctx.createLinearGradient(0, 0, 0, c.height);
+    ov.addColorStop(0, 'rgba(0,0,0,0.18)'); ov.addColorStop(1, 'rgba(0,0,0,0.65)');
+    ctx.fillStyle = ov; ctx.fillRect(0, 0, c.width, c.height);
   } else {
     const g = ctx.createLinearGradient(0, 0, c.width, c.height);
     g.addColorStop(0, thumbColors[0]); g.addColorStop(1, thumbColors[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
-    // Glow accent
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.beginPath(); ctx.arc(c.width*0.8, c.height*0.2, c.width*0.28, 0, Math.PI*2); ctx.fill();
   }
-  const sz = parseInt(document.getElementById('thumbSize').value || 48, 10);
+  const sz = parseInt(document.getElementById('thumbSize').value || 42, 10);
   const txt = (document.getElementById('thumbText').value || 'TOP 5 AI').toUpperCase();
   const sub = (document.getElementById('thumbSub').value || '').toUpperCase();
   ctx.textAlign = 'center';
-  const fontSz = db.aiThumbMode === 'SHORT' ? Math.max(26, sz * 0.72) : sz;
+  const fontSz = db.aiThumbMode === 'SHORT' ? Math.max(24, sz * 0.72) : sz;
   ctx.font = `900 ${fontSz}px sans-serif`;
-  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
   ctx.strokeText(txt, c.width/2, c.height/2 + 8, c.width - 36);
   ctx.fillStyle = '#fbbf24';
   ctx.fillText(txt, c.width/2, c.height/2 + 8, c.width - 36);
   if (sub) {
-    const bw = 170, bh = 34;
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(c.width/2 - bw/2, c.height/2 + 34, bw, bh);
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText(sub, c.width/2, c.height/2 + 57);
+    const bw = Math.min(200, c.width - 60), bh = 34;
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillRect(c.width/2 - bw/2, c.height/2 + 30, bw, bh);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(sub, c.width/2, c.height/2 + 53, bw - 12);
   }
 }
 function attachCanvasToUploader() {
   selectUploadFormat(db.aiThumbMode);
   currentThumbData = document.getElementById('aiCanvas').toDataURL('image/png');
   document.getElementById('thumbPreviewEl').src = currentThumbData;
-  document.getElementById('thumbFileName').textContent = db.aiThumbMode === 'SHORT' ? 'ai_short_ref_thumb.png' : 'ai_long_thumb.png';
+  document.getElementById('thumbFileName').textContent = db.aiThumbMode === 'SHORT' ? 'ai_short_thumb.png' : 'ai_long_thumb.png';
   document.getElementById('thumbPreviewBox').style.display = 'block';
-  toast('Thumbnail attached to Uploader!');
-  switchTab('upload');
+  toast('Thumbnail attached to Uploader!'); switchTab('upload');
 }
 function downloadThumb() {
   const a = document.createElement('a');
   a.download = db.aiThumbMode === 'SHORT' ? 'yt_short_thumb.png' : 'yt_long_thumb.png';
-  a.href = document.getElementById('aiCanvas').toDataURL();
-  a.click();
+  a.href = document.getElementById('aiCanvas').toDataURL(); a.click();
 }
 
 /* SHEET */
@@ -1079,7 +1129,7 @@ function selectCmNet(n) {
 function renderChannels() {
   document.getElementById('channelList').innerHTML = db.channels.map(c => {
     const px = db.proxies.find(p => p.id === c.proxyId);
-    const netLabel = c.net === 'PROXY' ? `Proxy ACTIVE: ${px ? px.label : 'None'}` : (c.net === 'WIFI' ? 'Wi-Fi Mode' : 'Mobile Data');
+    const netLabel = c.net === 'PROXY' ? `Proxy: ${px ? px.label : 'None'}` : (c.net === 'WIFI' ? 'Wi-Fi Mode' : 'Mobile Data');
     const apiOk = c.clientId && c.secret && c.token;
     return `<div class="card"><div class="v-head"><div><div class="v-title">${c.name}</div><div style="font-size:11px;color:var(--muted)">${c.handle} · ${c.subs} subs</div></div><span class="badge ${apiOk?'b-green':'b-amber'}">${apiOk?'API Ready':'API Pending'}</span></div><div class="v-meta"><span class="badge ${c.net==='PROXY'?'b-green':(c.net==='WIFI'?'b-blue':'b-purple')}">${netLabel}</span></div><div class="grid-2" style="margin-top:8px;margin-bottom:0"><button class="btn btn-ghost btn-sm" onclick="openEditChannel('${c.id}')">API & Proxy Setup</button><button class="btn btn-red btn-sm" onclick="deleteChannel('${c.id}')">Remove</button></div></div>`;
   }).join('');
@@ -1118,12 +1168,34 @@ function fillProxySelects() {
   document.getElementById('upProxySelect').innerHTML = opts || '<option value="">No proxy</option>';
   document.getElementById('cmProxy').innerHTML = '<option value="">None</option>' + opts;
 }
+
+/* SETTINGS + BACKUP DOWNLOAD & UPLOAD */
 function saveSettings() {
   db.settings.gasUrl = document.getElementById('setGasUrl').value.trim();
   db.settings.sheetUrl = document.getElementById('setSheetUrl').value.trim();
   db.settings.driveUrl = document.getElementById('setDriveUrl').value.trim();
   db.settings.termuxUrl = document.getElementById('setTermuxUrl').value.trim();
   save(); toast('Settings Saved');
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `yt-scheduler-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('Backup downloaded!');
+}
+function importBackup(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = (ev) => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed || !parsed.channels) return toast('Invalid backup file');
+      db = parsed; save(); renderAll(); toast('Backup restored successfully!');
+    } catch (err) { toast('Invalid JSON file'); }
+  };
+  r.readAsText(f);
 }
 function resetAll() { localStorage.removeItem(KEY); db = clone(DEFAULT_DATA); save(); toast('Demo Data Restored'); renderAll(); }
 function renderAll() {
