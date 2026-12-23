@@ -173,6 +173,11 @@
   .sel-card { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: 11.5px; font-weight: 700; color: var(--muted); }
   .sel-card.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; padding: 5px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 700; background: var(--bg-card-2); border: 1px solid var(--border-subtle); color: var(--muted); cursor: pointer; }
+  .chip:active { border-color: var(--accent); color: var(--accent); }
+
   .drop-zone { border: 1.5px dashed var(--border); border-radius: 14px; padding: 16px 12px; text-align: center; background: var(--accent-soft); cursor: pointer; margin-bottom: 11px; }
   .drop-title { font-size: 13px; font-weight: 700; color: var(--text-strong); }
   .drop-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -218,6 +223,7 @@
   .toast.show { display: block; }
   canvas { display: block; margin: 10px auto 0; border-radius: 12px; border: 1px solid var(--border-subtle); max-width: 100%; height: auto; }
   #aiCanvas.short-canvas { width: 210px; }
+  #aiResultImg { display: none; width: 100%; max-width: 360px; margin: 10px auto 0; border-radius: 12px; border: 1.5px solid var(--accent); }
 </style>
 </head>
 <body>
@@ -378,10 +384,10 @@
     </div>
   </section>
 
-  <!-- 3. AI STUDIO -->
+  <!-- 3. AI STUDIO (NANO BANANA PRO + REAL GEMINI COPY + CANVAS) -->
   <section id="tab-ai" class="tab-pane">
     <div class="page-h1">AI Studio</div>
-    <div class="page-sub">Generate title/tags and edit Long (16:9) or Shorts (9:16) thumbnails.</div>
+    <div class="page-sub">Real Gemini Copy & Nano Banana Pro Image Generation/Editing.</div>
 
     <div class="card">
       <div class="sec-head">
@@ -405,23 +411,53 @@
       <button class="btn btn-ghost btn-full" onclick="sendAiToUploader()">Send to Composer →</button>
     </div>
 
-    <div class="card">
-      <div class="sec-title" style="margin-bottom:10px">Thumbnail Studio</div>
+    <div class="card card-accent">
+      <div class="sec-head" style="margin-bottom:8px">
+        <div class="sec-title">🍌 Nano Banana Pro — Thumbnail Studio</div>
+        <span class="badge b-red" id="aiEngineBadge">API Ready</span>
+      </div>
+
       <div class="grid-2">
         <div id="aiModeLong" class="sel-card active" onclick="setAiThumbMode('LONG')">Long (16:9)</div>
         <div id="aiModeShort" class="sel-card" onclick="setAiThumbMode('SHORT')">Shorts (9:16)</div>
       </div>
+
+      <div class="field">
+        <label class="label">AI Model / Engine</label>
+        <select id="aiImgModel" class="select">
+          <option value="gemini-2.5-flash-image">Nano Banana Pro (gemini-2.5-flash-image)</option>
+          <option value="gemini-2.0-flash-exp-image-generation">Gemini Flash Image (Fallback)</option>
+          <option value="canvas">Local Canvas Editor (Fast Text Only)</option>
+        </select>
+      </div>
+
       <input id="aiBgFile" type="file" accept="image/*" style="display:none" onchange="loadThumbBg(event)">
       <div class="drop-zone" onclick="document.getElementById('aiBgFile').click()">
-        <div class="drop-title" id="aiPhotoStatus">🖼️ Upload Thumbnail Photo to Edit</div>
-        <div class="drop-sub">Select image for AI styling & text</div>
+        <div class="drop-title" id="aiPhotoStatus">🖼️ Upload Photo to Edit (Optional)</div>
+        <div class="drop-sub">Nano Banana Pro is photo par prompt ke hisaab se edit karega</div>
       </div>
-      <div class="field"><input id="aiThumbPrompt" class="input" placeholder="AI Edit Prompt (e.g. Crimson glow, bold badge)"></div>
-      <button class="btn btn-red-solid btn-full" style="margin-bottom:10px" onclick="generateAiThumbnail()">🤖 Generate / Apply AI Style</button>
-      <div class="field"><input id="thumbText" class="input" value="TOP 5 AI TOOLS" oninput="drawThumb()"></div>
+
+      <div class="field">
+        <label class="label">Full Image Prompt</label>
+        <textarea id="aiThumbPrompt" class="textarea" placeholder="Poora prompt likho... e.g. Edit this YouTube thumbnail, replace 'Install app' text with a glowing red video play icon, add bold 3D neon rim lighting, dramatic dark studio background, ultra sharp 4K."></textarea>
+      </div>
+
+      <div class="chip-row">
+        <button class="chip" onclick="appendStylePrompt('high contrast viral YouTube thumbnail style, bold glowing rim light')">🔥 Viral YT</button>
+        <button class="chip" onclick="appendStylePrompt('cinematic dark moody lighting, shallow depth of field, ultra sharp 4K')">🎬 Cinematic</button>
+        <button class="chip" onclick="appendStylePrompt('3D glowing red neon accents, futuristic studio look')">⚡ 3D Neon</button>
+        <button class="chip" onclick="appendStylePrompt('clean minimal modern aesthetic, crisp typography, studio softbox')">✨ Minimal</button>
+      </div>
+
+      <button class="btn btn-red-solid btn-full" style="margin-bottom:10px" onclick="generateNanoBanana()">🍌 Generate with Nano Banana Pro</button>
+
       <div class="grid-2">
-        <input id="thumbSub" class="input" value="100% FREE" oninput="drawThumb()">
-        <input id="thumbSize" type="range" min="22" max="74" value="44" style="accent-color:var(--accent)" oninput="drawThumb()">
+        <input id="thumbText" class="input" value="YT STUDIO" oninput="drawThumb()" placeholder="Canvas Headline">
+        <input id="thumbSub" class="input" value="PRO 2027" oninput="drawThumb()" placeholder="Canvas Badge">
+      </div>
+      <div class="field">
+        <label class="label">Text Size (<span id="thumbSizeVal">42</span>px)</label>
+        <input id="thumbSize" type="range" min="22" max="74" value="42" style="width:100%;accent-color:var(--accent)" oninput="document.getElementById('thumbSizeVal').textContent=this.value;drawThumb()">
       </div>
       <div class="color-row" style="margin-bottom:11px">
         <div class="color-dot" style="background:linear-gradient(135deg,#1f0606,#dc2626)" onclick="setThumbTheme('#1f0606','#dc2626')"></div>
@@ -430,10 +466,13 @@
         <div class="color-dot" style="background:linear-gradient(135deg,#0f172a,#2563eb)" onclick="setThumbTheme('#0f172a','#2563eb')"></div>
         <button class="btn btn-red-soft btn-sm" style="margin-left:auto" onclick="clearThumbBg()">Clear Photo</button>
       </div>
+
       <div class="grid-2" style="margin-bottom:6px">
-        <button class="btn btn-red-solid" onclick="attachCanvasToUploader()">Use in Composer</button>
+        <button class="btn btn-red-solid" onclick="attachResultToUploader()">Use in Composer</button>
         <button class="btn btn-ghost" onclick="downloadThumb()">Download PNG</button>
       </div>
+
+      <img id="aiResultImg" alt="Generated AI Thumbnail">
       <canvas id="aiCanvas" width="640" height="360"></canvas>
     </div>
   </section>
@@ -558,7 +597,7 @@
   </div>
 </div>
 
-<!-- DARK/LIGHT TIME PICKER MODAL -->
+<!-- TIME PICKER MODAL -->
 <div id="dtPickerModal" class="modal-bg">
   <div class="modal">
     <div class="modal-head"><div class="modal-title" id="dtModalTitle">Set Date & Time</div><button class="btn btn-ghost btn-sm" onclick="closeModal('dtPickerModal')">✕</button></div>
@@ -624,7 +663,7 @@
 </div>
 
 <script>
-const KEY = 'yt_studio_red_pro_v3';
+const KEY = 'yt_studio_red_nb_v4';
 const defaultTime = (m) => {
   const d = new Date(Date.now() + m * 60000);
   const p = n => String(n).padStart(2, '0');
@@ -639,19 +678,20 @@ const DEFAULT_DATA = {
     { id: 'ch2', name: 'Daily Shorts Hub', handle: '@dailyshortshub', subs: '8.1K', net: 'WIFI', proxyId: '', clientId: '', secret: '', token: '' }
   ],
   videos: [],
-  logs: ['[System] YT Studio Red Pro initialized.']
+  logs: ['[System] YT Studio + Nano Banana Pro ready.']
 };
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
-let currentVideoUrl = '', currentVideoName = '', currentThumbData = '', lockedFrameSec = '', dtTargetId = '', thumbBgImg = null, thumbColors = ['#1f0606', '#dc2626'];
+let currentVideoUrl = '', currentVideoName = '', currentThumbData = '', lockedFrameSec = '', dtTargetId = '';
+let thumbBgImg = null, thumbBgBase64 = '', thumbBgMime = 'image/jpeg', aiGeneratedDataUrl = '', thumbColors = ['#1f0606', '#dc2626'];
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
 function log(msg) { db.logs.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`); db.logs = db.logs.slice(0, 30); renderLogs(); save(); }
-function toast(msg) { const e = document.getElementById('toast'); e.textContent = msg; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2200); }
+function toast(msg) { const e = document.getElementById('toast'); e.textContent = msg; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2500); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); if (id === 'previewModal') document.getElementById('previewModalBody').innerHTML = ''; }
 function fmtTime(val) { if (!val) return '-'; const d = new Date(val); return isNaN(d) ? '-' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · ' + d.toLocaleDateString([], { day: 'numeric', month: 'short' }); }
 function fmtSec(s) { s = Math.max(0, Math.floor(s || 0)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 function getChName(id) { return db.channels.find(c => c.id === id)?.name || 'Channel'; }
 
-/* THEME SWITCHER (DARK / LIGHT) */
+/* THEME */
 function setTheme(t) {
   db.theme = t;
   document.documentElement.setAttribute('data-theme', t);
@@ -819,7 +859,7 @@ function saveVideoEdit() {
 function openLivePreview() {
   const fmt = db.uploadFormat, title = document.getElementById('upTitle').value.trim() || 'Preview Title';
   const ch = db.channels.find(x => x.id === document.getElementById('upChannel').value) || { name: 'YT Studio', handle: '@channel' };
-  const thumb = currentThumbData || document.getElementById('aiCanvas').toDataURL('image/png');
+  const thumb = currentThumbData || aiGeneratedDataUrl || document.getElementById('aiCanvas').toDataURL('image/png');
   document.getElementById('previewModalTitle').textContent = fmt === 'SHORT' ? 'Shorts Live Preview' : 'Long Feed Preview';
   document.getElementById('previewModalBody').innerHTML = fmt === 'SHORT'
     ? `<div class="yt-short">${currentVideoUrl ? `<video src="${currentVideoUrl}" controls autoplay playsinline loop></video>` : `<img src="${thumb}">`}<div class="yt-short-ov"><div style="font-size:12px;font-weight:800;color:#fff">${ch.handle}</div><div style="font-size:12px;color:#eee">${title}</div></div></div>`
@@ -868,14 +908,41 @@ function updateTimeBadges() {
   if (!isNaN(u) && !isNaN(p)) { const g = Math.round((p - u) / 60000); document.getElementById('publicGapBadge').textContent = g >= 0 ? `+${g}m after` : 'Check time'; }
 }
 
+/* AI COPY (REAL GEMINI API) */
 function saveAiKeys() { db.settings.geminiKey = document.getElementById('aiGeminiKey').value.trim(); save(); toast('API Key Saved'); }
-function generateAiCopy() {
-  const t = document.getElementById('aiTopic').value.trim() || 'Best AI Tools';
-  const lang = document.getElementById('aiLang').value, fmt = document.getElementById('aiFmt').value;
-  document.getElementById('aiOutTitle').value = fmt === 'SHORT' ? `${t} #shorts (${lang})` : `${t} | ${lang}`;
-  document.getElementById('aiOutDesc').value = `Complete guide on ${t}.`;
-  document.getElementById('aiOutTags').value = `${t.toLowerCase().replace(/\s+/g,',')},${fmt==='SHORT'?'shorts,':''}hindi,tech`;
-  toast('Copy generated');
+async function generateAiCopy() {
+  const t = document.getElementById('aiTopic').value.trim();
+  if (!t) return toast('Pehle Video Topic likho');
+  const lang = document.getElementById('aiLang').value;
+  const fmt = document.getElementById('aiFmt').value;
+  const key = (db.settings.geminiKey || '').trim();
+  if (!key) {
+    document.getElementById('aiOutTitle').value = fmt === 'SHORT' ? `${t} #shorts (${lang})` : `${t} | ${lang}`;
+    document.getElementById('aiOutDesc').value = `Complete guide on ${t}.`;
+    document.getElementById('aiOutTags').value = `${t.toLowerCase().replace(/\s+/g,',')},${fmt==='SHORT'?'shorts,':''}hindi,tech`;
+    return toast('Demo copy ban gayi (real AI ke liye API key save karo)');
+  }
+  toast('Gemini AI se generate ho raha hai...');
+  try {
+    const prompt = `YouTube ${fmt === 'SHORT' ? 'Short (9:16)' : 'Long Video (16:9)'} ke liye ${lang} mein:\n1. Viral Title\n2. Short Description\n3. 10 Comma-separated Tags\nTopic: ${t}\nStrict JSON reply: {"title":"...","desc":"...","tags":"..."}`;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]);
+      document.getElementById('aiOutTitle').value = parsed.title || '';
+      document.getElementById('aiOutDesc').value = parsed.desc || '';
+      document.getElementById('aiOutTags').value = parsed.tags || '';
+      toast('Real AI Copy ready!');
+    } else {
+      document.getElementById('aiOutDesc').value = text || 'Empty response';
+      toast('Response received');
+    }
+  } catch (err) { toast('API Error — key ya internet check karo'); }
 }
 function sendAiToUploader() {
   selectUploadFormat(document.getElementById('aiFmt').value);
@@ -883,6 +950,12 @@ function sendAiToUploader() {
   document.getElementById('upDesc').value = document.getElementById('aiOutDesc').value;
   document.getElementById('upTags').value = document.getElementById('aiOutTags').value;
   switchTab('upload');
+}
+
+/* NANO BANANA PRO THUMBNAIL STUDIO */
+function appendStylePrompt(style) {
+  const el = document.getElementById('aiThumbPrompt');
+  el.value = el.value.trim() ? el.value.trim() + ', ' + style : style;
 }
 function setAiThumbMode(m) {
   db.aiThumbMode = m;
@@ -893,40 +966,142 @@ function setAiThumbMode(m) {
   c.width = m === 'SHORT' ? 360 : 640; c.height = m === 'SHORT' ? 640 : 360;
   c.classList.toggle('short-canvas', m === 'SHORT'); drawThumb();
 }
-function generateAiThumbnail() {
-  const p = document.getElementById('aiThumbPrompt').value.trim();
-  const pals = [['#1f0606','#dc2626'], ['#09090b','#991b1b'], ['#042f2e','#0d9488'], ['#0f172a','#2563eb']];
-  thumbColors = pals[Math.floor(Math.random() * pals.length)];
-  if (p) document.getElementById('thumbText').value = p.split(',')[0].slice(0, 22).toUpperCase();
-  drawThumb(); toast(thumbBgImg ? 'AI style applied on your photo!' : 'AI Thumbnail ready!');
-}
-function setThumbTheme(c1, c2) { thumbColors = [c1, c2]; drawThumb(); }
-function clearThumbBg() { thumbBgImg = null; document.getElementById('aiBgFile').value = ''; document.getElementById('aiPhotoStatus').textContent = '🖼️ Upload Thumbnail Photo to Edit'; drawThumb(); }
 function loadThumbBg(e) {
   const f = e.target.files[0]; if (!f) return;
-  const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { thumbBgImg = img; document.getElementById('aiPhotoStatus').textContent = `✓ ${f.name}`; drawThumb(); }; img.src = ev.target.result; }; r.readAsDataURL(f);
+  thumbBgMime = f.type || 'image/jpeg';
+  const r = new FileReader();
+  r.onload = ev => {
+    const dataUrl = ev.target.result;
+    thumbBgBase64 = dataUrl.split(',')[1] || '';
+    const img = new Image();
+    img.onload = () => {
+      thumbBgImg = img;
+      document.getElementById('aiPhotoStatus').textContent = `✓ ${f.name}`;
+      drawThumb();
+      toast('Photo uploaded for Nano Banana Pro');
+    };
+    img.src = dataUrl;
+  };
+  r.readAsDataURL(f);
 }
+function clearThumbBg() {
+  thumbBgImg = null; thumbBgBase64 = ''; aiGeneratedDataUrl = '';
+  document.getElementById('aiBgFile').value = '';
+  document.getElementById('aiResultImg').style.display = 'none';
+  document.getElementById('aiPhotoStatus').textContent = '🖼️ Upload Photo to Edit (Optional)';
+  drawThumb();
+}
+function setThumbTheme(c1, c2) { thumbColors = [c1, c2]; drawThumb(); }
+
+async function generateNanoBanana() {
+  const promptText = document.getElementById('aiThumbPrompt').value.trim();
+  const model = document.getElementById('aiImgModel').value;
+  const key = (db.settings.geminiKey || '').trim();
+  const aspect = db.aiThumbMode === 'SHORT' ? '9:16 vertical YouTube Short' : '16:9 horizontal YouTube thumbnail';
+
+  if (model === 'canvas') {
+    if (promptText) document.getElementById('thumbText').value = promptText.toUpperCase();
+    document.getElementById('aiResultImg').style.display = 'none';
+    drawThumb();
+    return toast('Canvas preview updated');
+  }
+  if (!key) return toast('Pehle upar Gemini API Key save karo');
+  if (!promptText) return toast('Pehle full prompt likho');
+
+  toast('🍌 Nano Banana Pro generate kar raha hai...');
+  document.getElementById('aiEngineBadge').textContent = 'Generating...';
+  try {
+    const parts = [{ text: `${promptText}. Format: ${aspect}. Ultra sharp, high contrast, ready for YouTube.` }];
+    if (thumbBgBase64) parts.push({ inline_data: { mime_type: thumbBgMime, data: thumbBgBase64 } });
+
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+      })
+    });
+    const data = await res.json();
+    if (data?.error) {
+      document.getElementById('aiEngineBadge').textContent = 'Error';
+      return toast(data.error.message ? data.error.message.slice(0, 60) : 'API Error');
+    }
+    const respParts = data?.candidates?.[0]?.content?.parts || [];
+    const imgPart = respParts.find(p => p.inlineData || p.inline_data);
+    const raw = imgPart?.inlineData || imgPart?.inline_data;
+    if (raw && raw.data) {
+      const mime = raw.mimeType || raw.mime_type || 'image/png';
+      aiGeneratedDataUrl = `data:${mime};base64,${raw.data}`;
+      const rImg = document.getElementById('aiResultImg');
+      rImg.src = aiGeneratedDataUrl; rImg.style.display = 'block';
+      document.getElementById('aiEngineBadge').textContent = 'Generated ✓';
+      toast('Nano Banana Pro thumbnail ready! 🍌');
+    } else {
+      document.getElementById('aiEngineBadge').textContent = 'No Image';
+      toast('Model ne image nahi bheji — fallback model try karo');
+    }
+  } catch (err) {
+    document.getElementById('aiEngineBadge').textContent = 'Error';
+    toast('Network/API error — key check karo');
+  }
+}
+
 function drawThumb() {
   const c = document.getElementById('aiCanvas'), ctx = c.getContext('2d');
-  if (thumbBgImg) { ctx.drawImage(thumbBgImg, 0, 0, c.width, c.height); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, c.width, c.height); }
-  else { const g = ctx.createLinearGradient(0,0,c.width,c.height); g.addColorStop(0,thumbColors[0]); g.addColorStop(1,thumbColors[1]); ctx.fillStyle = g; ctx.fillRect(0,0,c.width,c.height); }
-  const sz = parseInt(document.getElementById('thumbSize').value || 44, 10);
-  ctx.textAlign = 'center'; ctx.font = `900 ${db.aiThumbMode==='SHORT'?sz*0.72:sz}px sans-serif`;
+  ctx.clearRect(0, 0, c.width, c.height);
+  if (thumbBgImg) {
+    const ir = thumbBgImg.width / thumbBgImg.height, cr = c.width / c.height;
+    let sw, sh, sx, sy;
+    if (ir > cr) { sh = thumbBgImg.height; sw = sh * cr; sx = (thumbBgImg.width - sw)/2; sy = 0; }
+    else { sw = thumbBgImg.width; sh = sw / cr; sx = 0; sy = (thumbBgImg.height - sh)/2; }
+    ctx.drawImage(thumbBgImg, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, c.width, c.height);
+  } else {
+    const g = ctx.createLinearGradient(0,0,c.width,c.height);
+    g.addColorStop(0,thumbColors[0]); g.addColorStop(1,thumbColors[1]);
+    ctx.fillStyle = g; ctx.fillRect(0,0,c.width,c.height);
+  }
+  const sz = parseInt(document.getElementById('thumbSize').value || 42, 10);
+  const fontSz = db.aiThumbMode === 'SHORT' ? Math.max(22, sz * 0.72) : sz;
+  ctx.textAlign = 'center'; ctx.font = `900 ${fontSz}px sans-serif`;
+  const words = (document.getElementById('thumbText').value || 'YT STUDIO').toUpperCase().split(' ');
+  const maxW = c.width - 40;
+  let lines = [], line = '';
+  for (let w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+  }
+  if (line) lines.push(line);
+  const lineH = fontSz * 1.15;
+  let startY = (c.height / 2) - ((lines.length - 1) * lineH) / 2;
   ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-  ctx.strokeText((document.getElementById('thumbText').value||'YT STUDIO').toUpperCase(), c.width/2, c.height/2 + 8, c.width - 30);
-  ctx.fillStyle = '#ffffff'; ctx.fillText((document.getElementById('thumbText').value||'YT STUDIO').toUpperCase(), c.width/2, c.height/2 + 8, c.width - 30);
+  lines.forEach((l, i) => {
+    ctx.strokeText(l, c.width / 2, startY + i * lineH);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(l, c.width / 2, startY + i * lineH);
+  });
   const sub = document.getElementById('thumbSub').value.trim();
-  if (sub) { ctx.fillStyle = '#ef4444'; ctx.fillRect(c.width/2 - 85, c.height/2 + 24, 170, 30); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(sub.toUpperCase(), c.width/2, c.height/2 + 44); }
+  if (sub) {
+    const by = startY + (lines.length - 1) * lineH + 22;
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(c.width/2 - 85, by, 170, 30);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(sub.toUpperCase(), c.width/2, by + 20);
+  }
 }
-function attachCanvasToUploader() {
+
+function attachResultToUploader() {
   selectUploadFormat(db.aiThumbMode);
-  currentThumbData = document.getElementById('aiCanvas').toDataURL('image/png');
+  currentThumbData = aiGeneratedDataUrl || document.getElementById('aiCanvas').toDataURL('image/png');
   document.getElementById('thumbPreviewEl').src = currentThumbData;
-  document.getElementById('thumbFileName').textContent = db.aiThumbMode === 'SHORT' ? 'ai_short_thumb.png' : 'ai_long_thumb.png';
+  document.getElementById('thumbFileName').textContent = aiGeneratedDataUrl ? 'nano_banana_thumb.png' : 'canvas_thumb.png';
   document.getElementById('thumbPreviewBox').style.display = 'block';
   toast('Attached to Composer'); switchTab('upload');
 }
-function downloadThumb() { const a = document.createElement('a'); a.download = 'yt_thumb.png'; a.href = document.getElementById('aiCanvas').toDataURL(); a.click(); }
+function downloadThumb() {
+  const a = document.createElement('a');
+  a.download = db.aiThumbMode === 'SHORT' ? 'yt_short_thumb.png' : 'yt_long_thumb.png';
+  a.href = aiGeneratedDataUrl || document.getElementById('aiCanvas').toDataURL();
+  a.click();
+}
 
 function setSheetView(v) { db.sheetView = v; renderSheet(); }
 function renderSheet() {
