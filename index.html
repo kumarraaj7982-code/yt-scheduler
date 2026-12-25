@@ -862,6 +862,8 @@ const DEFAULT_DATA = {
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
 let currentVideoUrl = '', currentVideoName = '', currentVideoFile = null, currentDriveFileId = '', currentThumbData = '', lockedFrameSec = '', dtTargetId = '';
 let isUploadingDrive = false;
+const pendingFiles = {};
+let isTermuxUploading = false;
 let thumbBgImg = null, thumbBgBase64 = '', thumbBgMime = 'image/jpeg', aiGeneratedDataUrl = '', thumbColors = ['#1f0606', '#dc2626'];
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
 function log(msg) { db.logs.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`); db.logs = db.logs.slice(0, 30); renderLogs(); save(); }
@@ -898,11 +900,135 @@ function switchEngineSub(sub, btn) {
 }
 function toggleBot() { db.live = !db.live; log(db.live ? 'Studio switched ON AIR' : 'Studio switched OFF AIR'); save(); renderAll(); toast(db.live ? 'Studio ON AIR' : 'Studio OFF AIR'); }
 function setFilter(f) { db.filter = f; save(); renderQueue(); }
-function runNextNow() {
+
+async function uploadToTermux(videoObj) {
+  if (isTermuxUploading) return toast('Ek video pehle se upload ho rahi hai...');
+  const termuxUrl = (db.settings.termuxUrl || '').trim().replace(/\/+$/, '');
+  if (!termuxUrl) {
+    toast('Engine mein Termux Server URL save karo');
+    return;
+  }
+
+  const file = pendingFiles[videoObj.id];
+  if (!file) {
+    videoObj.status = 'FAILED';
+    videoObj.lastLog = 'Video file memory mein nahi hai (page reload ho gaya tha) — Re-add karein';
+    save();
+    renderAll();
+    log(`Termux Error: File missing for "${videoObj.title}"`);
+    toast('Video file re-select karo (page reload hua tha)');
+    return;
+  }
+
+  const ch = db.channels.find(c => c.id === videoObj.channelId);
+  if (!ch || !ch.clientId || !ch.secret || !ch.token) {
+    toast('Is channel ke API tokens missing hain');
+    return;
+  }
+
+  isTermuxUploading = true;
+  const formData = new FormData();
+  formData.append('video', file);
+  formData.append('title', videoObj.title);
+  formData.append('description', videoObj.desc || '');
+  formData.append('tags', videoObj.tags || '');
+  formData.append('privacy', 'unlisted');
+  formData.append('network', videoObj.network || 'MOBILE');
+  formData.append('clientId', ch.clientId);
+  formData.append('secret', ch.secret);
+  formData.append('token', ch.token);
+  formData.append('madeForKids', videoObj.madeForKids || 'false');
+  formData.append('categoryId', videoObj.categoryId || '22');
+  formData.append('license', videoObj.license || 'youtube');
+  formData.append('containsSyntheticMedia', videoObj.containsSyntheticMedia || 'false');
+  formData.append('paidPromotion', videoObj.paidPromotion || 'false');
+  formData.append('embeddable', videoObj.embeddable || 'true');
+  formData.append('publicStatsViewable', videoObj.publicStatsViewable || 'true');
+  formData.append('location', videoObj.location || '');
+  formData.append('playlistId', videoObj.playlistId || '');
+
+  if (videoObj.network === 'PROXY') {
+    const px = db.proxies.find(p => p.id === videoObj.proxyId);
+    if (px) {
+      formData.append('proxyHost', px.host || '');
+      formData.append('proxyPort', px.port || '');
+      formData.append('proxyUser', px.user || '');
+      formData.append('proxyPass', px.pass || '');
+    }
+  }
+
+  let endpoint = '/upload';
+  if (videoObj.cutUrl) {
+    endpoint = '/cut-and-merge';
+    formData.append('sourceUrl', videoObj.cutUrl);
+    formData.append('startSec', videoObj.cutStart || '0');
+    formData.append('clipDur', videoObj.cutDur || '5');
+    formData.append('maxTotal', '60');
+    toast('5s Cut + Merge + Upload shuru hua...');
+    log(`Termux Cut & Merge started: "${videoObj.title}"`);
+  } else {
+    toast(`Termux se "${videoObj.title}" upload ho rahi hai...`);
+    log(`Uploading "${videoObj.title}" via Termux (${videoObj.network})...`);
+  }
+
+  try {
+    const res = await fetch(`${termuxUrl}${endpoint}`, { method: 'POST', body: formData });
+    const data = await res.json();
+    if (data.ok) {
+      videoObj.status = 'UNLISTED_DONE';
+      videoObj.youtubeId = data.videoId || '';
+      videoObj.lastLog = 'Uploaded via Termux: ' + (data.videoId || '');
+      delete pendingFiles[videoObj.id];
+      log(`Termux upload success! ID: ${data.videoId}`);
+      toast('Termux Upload Done (Unlisted)! ✓');
+    } else {
+      videoObj.status = 'FAILED';
+      videoObj.lastLog = data.error || 'Termux upload failed';
+      log(`Termux Error: ${data.error}`);
+      toast('Termux upload failed');
+    }
+  } catch (err) {
+    videoObj.status = 'FAILED';
+    videoObj.lastLog = err.message;
+    log(`Termux Network Error: ${err.message}`);
+    toast('Termux server se connect nahi hua');
+  } finally {
+    isTermuxUploading = false;
+    save();
+    renderAll();
+  }
+}
+
+async function runNextNow() {
   const v = db.videos.find(x => x.status === 'PENDING');
   if (!v) return toast('Queue is empty — tap + to add video');
-  v.status = 'UNLISTED_DONE'; log(`Uploaded Unlisted: "${v.title}"`); save(); renderAll(); toast(`Uploaded Unlisted: ${v.title}`);
+
+  if (v.engine === 'TERMUX') {
+    await uploadToTermux(v);
+  } else {
+    v.status = 'UNLISTED_DONE';
+    log(`Uploaded Unlisted: "${v.title}"`);
+    save();
+    renderAll();
+    toast(`Uploaded Unlisted: ${v.title}`);
+  }
 }
+
+function checkScheduledUploads() {
+  if (!db.live || isTermuxUploading) return;
+  const now = Date.now();
+  const due = db.videos.find(v => {
+    if (v.status !== 'PENDING' || v.engine !== 'TERMUX' || !v.unlistedTime) return false;
+    const t = new Date(v.unlistedTime).getTime();
+    return !isNaN(t) && t <= now && pendingFiles[v.id];
+  });
+  if (due) {
+    log(`Schedule time aa gaya: "${due.title}" — Auto upload shuru!`);
+    uploadToTermux(due);
+  }
+}
+setInterval(checkScheduledUploads, 15000);
+
 function renderLogs() { document.getElementById('termLog').innerHTML = (db.logs || []).map(l => `<div>${l}</div>`).join(''); }
 
 function renderQueue() {
@@ -941,7 +1067,7 @@ function renderQueue() {
     el.innerHTML = list.map(v => {
       const bCls = v.status === 'PUBLISHED' ? 'b-green' : (v.status === 'UNLISTED_DONE' ? 'b-blue' : (v.status === 'FAILED' ? 'b-amber' : 'b-red'));
       const bLbl = v.status === 'PUBLISHED' ? 'SENT' : v.status.replace('_DONE','');
-      return `<div class="v-card"><div class="v-top"><div style="display:flex;gap:10px;align-items:center;min-width:0">${v.thumbData?`<img class="v-thumb ${v.format==='SHORT'?'short':''}" src="${v.thumbData}">`:''}<div class="v-title">${v.title}</div></div><span class="badge ${bCls}">${bLbl}</span></div><div class="v-meta"><span class="badge b-red">${v.format}</span><span class="badge b-muted">${getChName(v.channelId)}</span><span class="badge b-muted">${v.network}</span>${v.frameSec?`<span class="badge b-muted">Frame ${v.frameSec}</span>`:''}</div><div class="v-times"><span>Unlisted: <b>${fmtTime(v.unlistedTime)}</b></span><span>Public: <b>${fmtTime(v.publicTime)}</b></span></div>${v.lastLog?`<div class="v-log">${v.lastLog}</div>`:''}<div class="v-actions"><button class="btn btn-ghost btn-sm" onclick="openEditVideo('${v.id}')">✎ Edit</button><button class="btn btn-red-soft btn-sm" onclick="db.videos=db.videos.filter(x=>x.id!=='${v.id}');save();renderAll()">Delete</button></div></div>`;
+      return `<div class="v-card"><div class="v-top"><div style="display:flex;gap:10px;align-items:center;min-width:0">${v.thumbData?`<img class="v-thumb ${v.format==='SHORT'?'short':''}" src="${v.thumbData}">`:''}<div class="v-title">${v.title}</div></div><span class="badge ${bCls}">${bLbl}</span></div><div class="v-meta"><span class="badge b-red">${v.format}</span><span class="badge b-muted">${getChName(v.channelId)}</span><span class="badge b-muted">${v.network}</span>${v.frameSec?`<span class="badge b-muted">Frame ${v.frameSec}</span>`:''}</div><div class="v-times"><span>Unlisted: <b>${fmtTime(v.unlistedTime)}</b></span><span>Public: <b>${fmtTime(v.publicTime)}</b></span></div>${v.lastLog?`<div class="v-log">${v.lastLog}</div>`:''}<div class="v-actions"><button class="btn btn-ghost btn-sm" onclick="openEditVideo('${v.id}')">✎ Edit</button><button class="btn btn-red-soft btn-sm" onclick="db.videos=db.videos.filter(x=>x.id!=='${v.id}');delete pendingFiles['${v.id}'];save();renderAll()">Delete</button></div></div>`;
     }).join('');
   }
   renderLogs();
@@ -960,7 +1086,7 @@ function selectEngine(e) {
   document.getElementById('engCloud').classList.toggle('active', e === 'CLOUD');
   document.getElementById('engTermux').classList.toggle('active', e === 'TERMUX');
   if (e === 'TERMUX') {
-    setDriveStatus('📱 Termux Proxy चुना गया है — Queue Video दबाते ही सीधे फोन से अपलोड होगा।', 'var(--amber)');
+    setDriveStatus('📱 Termux Proxy चुना गया है — वीडियो तय समय (ya Post next now) पर अपलोड होगी।', 'var(--amber)');
   } else {
     setDriveStatus('☁️ Google Drive चुना गया है — वीडियो Drive + Apps Script से शेड्यूल होगी।', 'var(--green)');
   }
@@ -1083,7 +1209,7 @@ async function handleVideoSelect(e) {
   if (db.selectedEngine === 'CLOUD' && (db.settings.gasUrl || '').trim()) {
     await uploadVideoToDrive(f);
   } else if (db.selectedEngine === 'TERMUX') {
-    setDriveStatus('📱 Video ready for Termux Proxy — Queue Video दबाते ही सीधे फोन से अपलोड होगा।', 'var(--amber)');
+    setDriveStatus('📱 Video ready for Termux Proxy — Queue Video दबाते ही शेड्यूल होगी, समय आने पर अपलोड होगी।', 'var(--amber)');
     toast('Video loaded for Termux');
   } else {
     setDriveStatus('Video selected (Drive auto-upload ke liye Engine → Connection mein Web App URL save karo).', 'var(--muted)');
@@ -1155,93 +1281,25 @@ async function scheduleVideo() {
     ...yt
   };
 
-  db.videos.unshift(videoObj);
-  log(`Queued [${db.uploadFormat}] "${title}"`);
-  save();
-
   if (db.selectedEngine === 'TERMUX') {
-    const termuxUrl = (db.settings.termuxUrl || '').trim().replace(/\/+$/, '');
-    if (!termuxUrl) { toast('Engine mein Termux Server URL save karo'); return; }
     if (!currentVideoFile) { toast('Pehle phone se video select karo'); return; }
-
-    const ch = db.channels.find(c => c.id === channelId);
-    if (!ch || !ch.clientId || !ch.secret || !ch.token) {
-      toast('Is channel ke API tokens missing hain'); return;
-    }
-
-    const formData = new FormData();
-    formData.append('video', currentVideoFile);
-    formData.append('title', title);
-    formData.append('description', desc);
-    formData.append('tags', tags);
-    formData.append('privacy', 'unlisted');
-    formData.append('network', db.selectedNetwork);
-    formData.append('clientId', ch.clientId);
-    formData.append('secret', ch.secret);
-    formData.append('token', ch.token);
-    formData.append('madeForKids', yt.madeForKids);
-    formData.append('categoryId', yt.categoryId);
-    formData.append('license', yt.license);
-    formData.append('containsSyntheticMedia', yt.containsSyntheticMedia);
-    formData.append('paidPromotion', yt.paidPromotion);
-    formData.append('embeddable', yt.embeddable);
-    formData.append('publicStatsViewable', yt.publicStatsViewable);
-    formData.append('location', yt.location);
-    formData.append('playlistId', yt.playlistId);
-
-    if (db.selectedNetwork === 'PROXY') {
-      const px = db.proxies.find(p => p.id === document.getElementById('upProxySelect').value);
-      if (px) {
-        formData.append('proxyHost', px.host || '');
-        formData.append('proxyPort', px.port || '');
-        formData.append('proxyUser', px.user || '');
-        formData.append('proxyPass', px.pass || '');
-      }
-    }
-
-    let endpoint = '/upload';
-    if (cutUrl) {
-      endpoint = '/cut-and-merge';
-      formData.append('sourceUrl', cutUrl);
-      formData.append('startSec', cutStart);
-      formData.append('clipDur', cutDur);
-      formData.append('maxTotal', '60');
-      toast('5s Cut + Merge + Upload shuru hua...');
-      log(`Termux Cut & Merge started: "${title}"`);
-    } else {
-      toast('Termux se YouTube par upload ho raha hai...');
-      log(`Uploading "${title}" via Termux (${db.selectedNetwork})...`);
-    }
-
-    try {
-      const res = await fetch(`${termuxUrl}${endpoint}`, { method: 'POST', body: formData });
-      const data = await res.json();
-      if (data.ok) {
-        videoObj.status = 'UNLISTED_DONE';
-        videoObj.youtubeId = data.videoId || '';
-        videoObj.lastLog = 'Uploaded via Termux: ' + (data.videoId || '');
-        save();
-        log(`Termux upload success! ID: ${data.videoId}`);
-        toast('Termux Upload Done (Unlisted)! ✓');
-      } else {
-        videoObj.status = 'FAILED';
-        videoObj.lastLog = data.error || 'Termux upload failed';
-        save();
-        log(`Termux Error: ${data.error}`);
-        toast('Termux upload failed');
-      }
-    } catch (err) {
-      videoObj.status = 'FAILED';
-      videoObj.lastLog = err.message;
-      save();
-      log(`Termux Network Error: ${err.message}`);
-      toast('Termux server se connect nahi hua');
-    }
+    videoObj.cutUrl = cutUrl;
+    videoObj.cutStart = cutStart;
+    videoObj.cutDur = cutDur;
+    db.videos.unshift(videoObj);
+    pendingFiles[videoObj.id] = currentVideoFile;
+    log(`Queued [${db.uploadFormat}] "${title}" (Scheduled for ${fmtTime(unlistedTime)})`);
+    save();
+    toast('Video Queue mein save ho gayi! Time aane par upload hogi ✓');
     document.getElementById('upTitle').value = '';
     document.getElementById('upCutUrl').value = '';
     switchTab('queue');
     return;
   }
+
+  db.videos.unshift(videoObj);
+  log(`Queued [${db.uploadFormat}] "${title}"`);
+  save();
 
   const gasUrl = (db.settings.gasUrl || '').trim();
   if (gasUrl && db.selectedEngine === 'CLOUD') {
